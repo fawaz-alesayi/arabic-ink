@@ -1,0 +1,25 @@
+import { rm } from "node:fs/promises";
+await rm("site/dist/_test", { recursive: true, force: true });
+const catalog = await Bun.file("site/dist/catalog/index.json").json();
+let assets = 0;
+for (const font of catalog.fonts) {
+  if (!font.verified) throw new Error(`${font.id} has not been audited`);
+  for (const id of [
+    "specimen",
+    "extended",
+    ...Array.from({ length: 5 }, (_, i) => `forms-${i}`),
+  ]) {
+    const base = `site/dist/catalog/${font.id}/${id}`;
+    for (const suffix of [".json", ".png", ".debug.json", ".svg"])
+      if (!(await Bun.file(base + suffix).exists()))
+        throw new Error(
+          `Missing ${base + suffix}; restore and compile the catalog first`,
+        );
+    assets++;
+  }
+  if (!(await Bun.file(`site/dist/licenses/${font.id}.txt`).exists()))
+    throw new Error(`Missing ${font.id} license`);
+}
+console.log(
+  `Site verified: ${catalog.fonts.length} families, ${assets} specimens, licenses present, local test fixtures excluded.`,
+);

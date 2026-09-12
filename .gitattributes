@@ -1,0 +1,3 @@
+# Preserve upstream license files byte-for-byte, including their line endings.
+site/public/licenses/*.txt -text -whitespace
+tests/fixtures/fonts/*OFL.txt -text -whitespace

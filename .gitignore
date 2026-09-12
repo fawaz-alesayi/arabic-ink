@@ -1,0 +1,15 @@
+node_modules/
+dist/
+site/dist/
+.cache/
+.env*
+*.tgz
+.wrangler/
+test-results/
+.DS_Store
+
+# Reproducible generated raster/vector specimens; retain compact audit reports.
+site/public/catalog/*/*
+!site/public/catalog/*/report.json
+site/public/_test/
+site/public/examples/

@@ -1,0 +1,151 @@
+{
+  "name": "arabic-ink",
+  "version": "0.1.0",
+  "description": "Arabic handwriting animation from font outlines. Compile once, play anywhere.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Fawaz Alesayi",
+  "homepage": "https://ink.accelerate.sa",
+  "keywords": [
+    "arabic",
+    "handwriting",
+    "animation",
+    "font",
+    "rtl",
+    "react",
+    "solid",
+    "svelte",
+    "vue"
+  ],
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "docs",
+    "CONTRIBUTING.md"
+  ],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "bun run --bun tsc --noEmit",
+    "catalog:sync": "bun scripts/catalog-sync.ts",
+    "catalog:compile": "bun scripts/catalog-compile.ts",
+    "build": "bun scripts/build.ts",
+    "dev": "bun run build && bun scripts/prepare-examples.ts && bun run --bun vite --host 127.0.0.1 --port 4333",
+    "site:build": "bun run build && bun scripts/prepare-examples.ts && bun run --bun vite build && bun scripts/verify-site.ts",
+    "check": "bun run typecheck && bun test && bun run build",
+    "test:browser": "bun scripts/browser-tests.ts",
+    "prepack": "bun run check",
+    "format": "bun run --bun prettier --write src scripts tests site/src site/examples docs README.md package.json tsconfig*.json vite.config.ts",
+    "catalog:restore": "bun scripts/catalog-restore.ts",
+    "test:package": "bun scripts/package-smoke.ts"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.0",
+    "@types/bun": "1.4.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "animejs": "^4.5.0",
+    "gsap": "^3.15.0",
+    "motion": "^13.2.0",
+    "prettier": "3.6.2",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "solid-js": "^1.9.15",
+    "svelte": "^5.57.0",
+    "typescript": "6.0.3",
+    "vite": "^8.3.0",
+    "vite-plugin-solid": "^2.11.14",
+    "vue": "^3.5.42"
+  },
+  "optionalDependencies": {
+    "@types/emscripten": "1.41.5",
+    "bidi-js": "1.0.3",
+    "harfbuzzjs": "1.4.0",
+    "sharp": "0.35.4",
+    "wawoff2": "2.0.1"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "arabic-ink": "./dist/compiler/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./compiler": {
+      "types": "./dist/compiler/index.d.ts",
+      "import": "./dist/compiler/index.js"
+    },
+    "./react": {
+      "types": "./dist/adapters/react.d.ts",
+      "import": "./dist/adapters/react.js"
+    },
+    "./solid": {
+      "types": "./dist/adapters/solid.d.ts",
+      "import": "./dist/adapters/solid.js"
+    },
+    "./svelte": {
+      "types": "./dist/adapters/svelte.d.ts",
+      "import": "./dist/adapters/svelte.js"
+    },
+    "./vue": {
+      "types": "./dist/adapters/vue.d.ts",
+      "import": "./dist/adapters/vue.js"
+    },
+    "./recipes/gsap": {
+      "types": "./dist/recipes/gsap.d.ts",
+      "import": "./dist/recipes/gsap.js"
+    },
+    "./recipes/motion": {
+      "types": "./dist/recipes/motion.d.ts",
+      "import": "./dist/recipes/motion.js"
+    },
+    "./recipes/anime": {
+      "types": "./dist/recipes/anime.d.ts",
+      "import": "./dist/recipes/anime.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "bun": ">=1.4.0"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "solid-js": "^1.9.15",
+    "svelte": "^5.57.0",
+    "vue": "^3.5.42",
+    "gsap": "^3.15.0",
+    "motion": "^13.2.0",
+    "animejs": "^4.5.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "gsap": {
+      "optional": true
+    },
+    "motion": {
+      "optional": true
+    },
+    "animejs": {
+      "optional": true
+    }
+  }
+}

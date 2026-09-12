@@ -1,0 +1,203 @@
+import "./style.css";
+import "./integrations.css";
+import {
+  loadInk,
+  mountInk,
+  type InkAsset,
+  type InkBinding,
+  type InkController,
+} from "arabic-ink";
+import type { ExampleMount, MountedExample } from "../examples/types";
+import { gsapInk } from "arabic-ink/recipes/gsap";
+import { motionInk } from "arabic-ink/recipes/motion";
+import { animeInk } from "arabic-ink/recipes/anime";
+type Framework = "react" | "solid" | "svelte" | "vue";
+const imports: Record<
+  Framework,
+  () => Promise<{ mountExample: ExampleMount }>
+> = {
+  react: () => import("../examples/react"),
+  solid: () => import("../examples/solid"),
+  svelte: () => import("../examples/svelte"),
+  vue: () => import("../examples/vue"),
+};
+const labels = {
+  react: "React 19",
+  solid: "Solid 1.9",
+  svelte: "Svelte 5",
+  vue: "Vue 3.5",
+};
+export const examples = new Map<
+  Framework,
+  {
+    instance: MountedExample;
+    controller?: InkController;
+    asset: InkAsset;
+    slider: HTMLInputElement;
+  }
+>();
+const primary = await loadInk("/examples/primary.json"),
+  alternate = await loadInk("/examples/alternate.json");
+const target = document.getElementById("frameworks")!;
+for (const framework of Object.keys(imports) as Framework[]) {
+  const card = document.createElement("article");
+  card.className = "framework-card";
+  card.dataset.framework = framework;
+  card.innerHTML = `<div class="framework-card-title"><h3>${labels[framework]}</h3><span class="framework-status">Loading…</span></div><div class="framework-surface"></div><div class="framework-actions"><button type="button" data-action="replay">Replay</button><button type="button" data-action="swap">Replace asset</button><button type="button" data-action="mount">Unmount</button></div><label class="sr-only" for="progress-${framework}">${labels[framework]} progress</label><input id="progress-${framework}" type="range" min="0" max="100" step="0.1" value="100"/><p class="small muted"></p>`;
+  target.append(card);
+  const host = card.querySelector<HTMLElement>(".framework-surface")!,
+    status = card.querySelector<HTMLElement>(".framework-status")!,
+    slider = card.querySelector<HTMLInputElement>("input")!;
+  const { mountExample } = await imports[framework]();
+  let instance: MountedExample | undefined,
+    controller: InkController | undefined,
+    currentAsset = primary;
+  const ready = (c: InkController) => {
+    controller = c;
+    const record = examples.get(framework);
+    if (record) record.controller = c;
+    status.textContent = "Mounted";
+    slider.value = `${c.progress * 100}`;
+  };
+  const mount = () => {
+    instance = mountExample(host, currentAsset, ready);
+    examples.set(framework, {
+      instance,
+      ...(controller ? { controller } : {}),
+      asset: currentAsset,
+      slider,
+    });
+  };
+  mount();
+  card.querySelector<HTMLElement>("p")!.textContent =
+    framework === "react"
+      ? "Includes React Strict Mode setup → cleanup → setup."
+      : framework === "solid"
+        ? "Fine-grained lifecycle primitive; reactive asset accessor."
+        : framework === "svelte"
+          ? "Svelte action with update and destroy lifecycle."
+          : "Vue composable and component; reactive asset replacement.";
+  slider.addEventListener("input", () =>
+    controller?.seek(Number(slider.value) / 100),
+  );
+  card.querySelector("[data-action=replay]")!.addEventListener("click", () => {
+    controller?.seek(0);
+    controller?.play({
+      duration: 4500,
+      onUpdate: (p) => {
+        slider.value = `${p * 100}`;
+      },
+    });
+  });
+  card.querySelector("[data-action=swap]")!.addEventListener("click", () => {
+    currentAsset = currentAsset === primary ? alternate : primary;
+    instance?.update(currentAsset);
+    const record = examples.get(framework);
+    if (record) record.asset = currentAsset;
+  });
+  card
+    .querySelector("[data-action=mount]")!
+    .addEventListener("click", (event) => {
+      if (instance) {
+        instance.destroy();
+        instance = undefined;
+        controller = undefined;
+        examples.delete(framework);
+        status.textContent = "Unmounted";
+        host.replaceChildren();
+        (event.currentTarget as HTMLElement).textContent = "Mount";
+      } else {
+        mount();
+        (event.currentTarget as HTMLElement).textContent = "Unmount";
+      }
+      card
+        .querySelectorAll<HTMLButtonElement>(
+          "[data-action=replay],[data-action=swap]",
+        )
+        .forEach((button) => {
+          button.disabled = !instance;
+        });
+      slider.disabled = !instance;
+    });
+}
+document.getElementById("play-all")!.addEventListener("click", () => {
+  for (const record of examples.values()) {
+    record.controller?.seek(0);
+    record.controller?.play({
+      duration: 4500,
+      onUpdate: (p) => {
+        record.slider.value = `${p * 100}`;
+      },
+    });
+  }
+});
+let recipeView: InkBinding = mountInk(
+  document.getElementById("recipe-surface")!,
+  primary,
+  { autoplay: false },
+);
+let disposeRecipe: (() => void) | undefined,
+  pauseRecipe: (() => void) | undefined,
+  stopMonitor: (() => void) | undefined;
+const progress = document.getElementById("recipe-progress") as HTMLInputElement,
+  recipeStatus = document.getElementById("recipe-status")!;
+document
+  .querySelectorAll<HTMLButtonElement>("[data-recipe]")
+  .forEach((button) =>
+    button.addEventListener("click", () => {
+      disposeRecipe?.();
+      const name = button.dataset.recipe!;
+      if (name === "gsap") {
+        const r = gsapInk(recipeView.controller, { duration: 4 });
+        disposeRecipe = r.dispose;
+        pauseRecipe = () => r.animation.pause();
+      } else if (name === "motion") {
+        const r = motionInk(recipeView.controller, { duration: 4 });
+        disposeRecipe = r.dispose;
+        pauseRecipe = () => r.animation.pause();
+      } else {
+        const r = animeInk(recipeView.controller, { duration: 4 });
+        disposeRecipe = r.dispose;
+        pauseRecipe = () => r.animation.pause();
+      }
+      recipeStatus.textContent = `Playing with ${button.textContent!.replace("Play with ", "")}.`;
+      let frame = 0,
+        alive = true;
+      const previousDispose = disposeRecipe;
+      const tick = () => {
+        if (!alive) return;
+        progress.value = `${recipeView.controller.progress * 100}`;
+        if (recipeView.controller.progress < 1)
+          frame = requestAnimationFrame(tick);
+        else recipeStatus.textContent = "Complete.";
+      };
+      frame = requestAnimationFrame(tick);
+      const stopCurrent = () => {
+        alive = false;
+        cancelAnimationFrame(frame);
+      };
+      stopMonitor = stopCurrent;
+      disposeRecipe = () => {
+        stopCurrent();
+        previousDispose?.();
+      };
+    }),
+  );
+document.getElementById("stop-recipe")!.addEventListener("click", () => {
+  pauseRecipe?.();
+  stopMonitor?.();
+  recipeStatus.textContent = "Paused.";
+});
+progress.addEventListener("input", () => {
+  disposeRecipe?.();
+  disposeRecipe = undefined;
+  recipeView.controller.seek(Number(progress.value) / 100);
+  recipeStatus.textContent = "Manual scrub.";
+});
+window.addEventListener("pagehide", (event) => {
+  if (event.persisted) return;
+  examples.forEach((r) => r.instance.destroy());
+  examples.clear();
+  disposeRecipe?.();
+  recipeView.destroy();
+});

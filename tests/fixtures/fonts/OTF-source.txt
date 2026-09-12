@@ -1,0 +1,2 @@
+Source: https://github.com/IBM/plex/blob/bf260093582f04622aacc1e9f9ca604d7ccd0c42/packages/plex-sans-arabic/fonts/complete/otf/IBMPlexSansArabic-Regular.otf
+License: SIL Open Font License, IBM Plex notice alongside this file.

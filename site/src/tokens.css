@@ -1,0 +1,18 @@
+/* Standalone inspector roles, aligned with Accelerate's documented brand palette. */
+:root {
+  --paper: #f7f5ed;
+  --ink: #171717;
+  --blue: #0618b8;
+  --blue-dark: #04108c;
+  --yellow: #ffdf22;
+  --white: #fff;
+  --muted: #626260;
+  --line: #deded8;
+  --control: #8c8c86;
+  --blue-soft: #eef0ff;
+  --canvas: #fcfcf9;
+  --dot-grid: #deded7;
+  --ghost: #d0d1cd;
+  --mark: #aa4522;
+  --danger: #a52222;
+}
