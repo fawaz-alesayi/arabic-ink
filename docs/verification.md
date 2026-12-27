@@ -1,6 +1,14 @@
 # Verification record
 
-September 12, 2026. Experimental Arabic Ink 0.1.0. These checks establish the tested behavior below, not universal calligraphic correctness or support for every device.
+## 0.2.0 · December 27, 2026
+
+[ADAB benchmark, splits and limitations](motion.md). The release checks cover the compiler, cross-glyph motion on three licensed fonts at three resolutions, branch returns, retraces, boundaries, unchanged final alpha, mark timing, legacy asset loading, package installation and isolated Chromium playback. The inspector adds three motion comparisons for each of the 57 families (570 specimens total). The package is distributed via GitHub Releases only. Historical device and performance numbers below are not measurements of this version.
+
+The 0.2 release run passed 31 unit tests, the fresh Bun package smoke test, and the isolated Chromium browser suite (WebGL2, Canvas2D, context restoration, integrations and reduced motion). The catalog check stepped through all 57 families. At 160 px/em the first two body paths in نكتب visited clusters [0,1] then [1,2,3] in 48 of 57 families. Several Kufi-style fonts split at more teeth; Blaka Hollow and Rakkas also differ at entry. This is a specific geometric check, not a grade for the other nine designs. All 570 specimens reported complete ink assignment.
+
+## Historical baseline · September 12, 2026
+
+Experimental Arabic Ink 0.1.0. These checks establish the tested behavior below, not universal calligraphic correctness or support for every device.
 
 ## Automated and browser checks
 
@@ -22,7 +30,7 @@ September 12, 2026. Experimental Arabic Ink 0.1.0. These checks establish the te
 | Inspector              | All 57 family selectors exercised on the actual page; distinct 0%, 35%, 70%, 100% rendered ink phases; connected specimen has no missing glyphs in any family                |
 | Responsive UI          | Main inspector checked at 320, 390, 768, 1024 and desktop widths; no document overflow; zoom scrolls within the specimen; form pages, overlays and stroke stepping exercised |
 
-Browser checks used the existing Brave Personal profile, Chromium 152, on macOS 26.5. Framework versions: React 19.3.0, Solid 1.9.15, Svelte 5.57.0 and Vue 3.5.42. Engines: GSAP 3.15.0, Motion 13.2.0 and Anime.js 4.5.0. Tests use the compiled package entry points, not a second implementation. The real integration page's replace/unmount/remount/replay controls were also exercised.
+Browser checks used Brave (Chromium 152), on macOS 26.5. Framework versions: React 19.3.0, Solid 1.9.15, Svelte 5.57.0 and Vue 3.5.42. Engines: GSAP 3.15.0, Motion 13.2.0 and Anime.js 4.5.0. Tests use the compiled package entry points, not a second implementation. The real integration page's replace/unmount/remount/replay controls were also exercised.
 
 Run `bun run check`, `bun run test:package` and `bun run test:browser`. The browser command prints a local test-runner URL and does not launch a different browser profile. The catalog-page test is `tests/browser/catalog.ts`; it runs on the real inspector and checks ink pixels while using the real controls. Reduced-motion browser checks require enabling that preference in browser emulation or the OS.
 
@@ -67,14 +75,14 @@ Measured on an Apple M4 Mac with 24 GiB RAM, macOS 26.5, Brave/Chromium 152. Fix
 
 These are RAF pacing measurements, not isolated GPU execution time. Tiny non-overlapping cells do not represent thousands of overlapping full-size headings. CPU emulation does not reduce GPU capability or memory, and is not physical low-end-device testing. The public inspector runs the same benchmark so it can be measured on actual target devices. Canvas2D is a correctness fallback, not a massive-concurrency recommendation.
 
-## Release boundaries
+## 0.1 release boundaries
 
 The package is MIT-licensed and locally packaged for review. No GitHub repository or npm release was published. The package name was available when checked, but is not reserved. Only the static verification site is intended for public deployment.
 
 Physical Android/iOS devices, Safari, Firefox, screen-reader audio output, long-duration memory stress, and a calligrapher's review of all glyphs remain unverified. Treat v0.1 as an experimental release. Outline-derived inference cannot supply a universal stroke-order guarantee.
 
-## Deployment
+## 0.1 deployment
 
-The static verifier is live at [ink.accelerate.sa](https://ink.accelerate.sa/), deployed to the dedicated Cloudflare Worker `arabic-ink`. The deployment version is `1e704785-e9ab-470f-b3dc-e5d1a36acb0c`. Accelerate's main worker/configuration was not changed.
+The static verifier is live at [ink.accelerate.sa](https://ink.accelerate.sa/), deployed to the dedicated Cloudflare Worker `arabic-ink`. Accelerate's main worker/configuration was not changed.
 
 The live domain serves the inspector, catalog and integrations over HTTPS. The production browser check exercised search, joining-form pages, zoom, stroke stepping, all four framework players and the three recipe controls with no live-origin console errors. The integration page also works after back navigation. Missing routes, the development test runner and local test fixtures return 404. CSP, frame restrictions and MIME-sniffing protection are present in the live responses.

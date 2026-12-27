@@ -5,6 +5,9 @@ let assets = 0;
 for (const font of catalog.fonts) {
   if (!font.verified) throw new Error(`${font.id} has not been audited`);
   for (const id of [
+    "joins",
+    "joins-early",
+    "joins-glyph",
     "specimen",
     "extended",
     ...Array.from({ length: 5 }, (_, i) => `forms-${i}`),

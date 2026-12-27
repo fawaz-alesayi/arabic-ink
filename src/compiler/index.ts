@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { motionLayers, sequence } from "./cursive";
 import sharp from "sharp";
 import type { InkProgram, InkDebug, InkDiagnostic, InkStroke } from "../types";
 import { openFont } from "./font";
@@ -29,6 +30,10 @@ export interface CompileOptions extends ShapeOptions {
   duration?: number;
   /** Gap between pen strokes, in em of travel. */
   penLift?: number;
+  /** Plan across cursive joins (default) or reproduce v1 glyph-local motion. */
+  motion?: "glyph" | "cursive";
+  /** Release marks after their first supporting stroke, joined part (default), or word. */
+  markTiming?: "stroke" | "part" | "word";
 }
 export interface CompiledInk {
   program: InkProgram;
@@ -85,6 +90,19 @@ export async function createCompiler(
       if (typeof text !== "string" || text.length > 4096)
         throw new Error("Text must be at most 4096 UTF-16 code units");
       finiteRange(options.lineHeight ?? 1.8, 0.5, 5, "lineHeight");
+      const legacy = options.motion === "glyph";
+      if (
+        options.motion !== undefined &&
+        !legacy &&
+        options.motion !== "cursive"
+      )
+        throw Error("Invalid motion");
+      const policy = options.markTiming ?? (legacy ? "word" : "part");
+      if (
+        !["stroke", "part", "word"].includes(policy) ||
+        (legacy && policy !== "word")
+      )
+        throw Error("Invalid markTiming for motion");
       const lift =
         finiteRange(options.penLift ?? 0.035, 0, 1, "penLift") * resolution;
       const shaped = shapeText(font, text, options),
@@ -183,53 +201,28 @@ export async function createCompiler(
         throw new Error(
           `Asset ${width}×${height} is too large. Add explicit line breaks, split the text, or lower resolution.`,
         );
-      type Planned = {
-        instance: number;
-        trail: number;
-        kind: "body" | "mark";
-        start: number;
-        end: number;
-      };
-      const plans: Planned[] = [];
-      for (const [instance, { g, a }] of instances.entries()) {
-        const largest = Math.max(...a.trails.map((t) => t.area));
-        for (const [trail, t] of a.trails.entries())
-          plans.push({
-            instance,
-            trail,
-            kind:
-              g.mark ||
-              (t.area < largest * 0.2 && t.length < Math.sqrt(t.area) * 5)
-                ? "mark"
-                : "body",
-            start: 0,
-            end: 0,
-          });
-      }
-      plans.sort((a, b) => {
-        const A = instances[a.instance]!,
-          B = instances[b.instance]!;
-        return (
-          A.g.word - B.g.word ||
-          Number(a.kind === "mark") - Number(b.kind === "mark") ||
-          A.g.cluster - B.g.cluster ||
-          a.instance - b.instance ||
-          B.a.trails[b.trail]!.area - A.a.trails[a.trail]!.area ||
-          a.trail - b.trail
-        );
-      });
+      const layers = await motionLayers(
+        instances,
+        text,
+        scale,
+        resolution,
+        new Set(shaped.glyphs.filter((g) => !g.id).map((g) => g.cluster)),
+        legacy,
+      );
+      const plans = sequence(layers, policy, resolution, legacy, text);
       let travel = 0;
       for (const p of plans) {
         p.start = travel;
-        travel += Math.max(2, instances[p.instance]!.a.trails[p.trail]!.length);
+        travel += p.distance;
         p.end = travel;
         travel += lift;
       }
       const total = Math.max(1, travel - lift),
         strokes: InkStroke[] = [],
-        timings = new Map<string, Planned>();
+        timings = new Map<string, (typeof plans)[number]>();
       for (const p of plans) {
-        const { g, a } = instances[p.instance]!,
+        const { a, ox, oy, sources } = layers[p.instance]!,
+          g = p.g,
           t = a.trails[p.trail]!;
         p.start /= total;
         p.end /= total;
@@ -242,20 +235,29 @@ export async function createCompiler(
             return (
               !prev ||
               !next ||
+              (!legacy &&
+                (q[0] - prev[0]) * (next[0] - q[0]) +
+                  (q[1] - prev[1]) * (next[1] - q[1]) <
+                  0) ||
               (q[0] - prev[0]) * (next[1] - q[1]) !==
                 (q[1] - prev[1]) * (next[0] - q[0])
             );
           })
           .map(
             (q) =>
-              [
-                round(q[0] + (g.x + a.bounds.x) * scale - minX),
-                round(q[1] + (g.y + a.bounds.y) * scale - minY),
-              ] as [number, number],
+              [round(q[0] + ox - minX), round(q[1] + oy - minY)] as [
+                number,
+                number,
+              ],
           );
         strokes.push({
           glyph: g.id,
           cluster: g.cluster,
+          ...(!legacy
+            ? {
+                clusters: [...new Set(sources[p.trail]!.map((g) => g.cluster))],
+              }
+            : {}),
           component: t.component,
           kind: p.kind,
           start: p.start,
@@ -276,9 +278,10 @@ export async function createCompiler(
       const raw = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer();
       const time = new Float32Array(width * height);
       time.fill(Infinity);
-      for (const [i, { g, a }] of instances.entries()) {
-        const ox = Math.round((g.x + a.bounds.x) * scale - minX),
-          oy = Math.round((g.y + a.bounds.y) * scale - minY);
+      for (const [i, layer] of layers.entries()) {
+        const { a } = layer,
+          ox = Math.round(layer.ox - minX),
+          oy = Math.round(layer.oy - minY);
         for (let p = 0; p < a.alpha.length; p++) {
           if (!a.alpha[p]) continue;
           const plan = timings.get(`${i}:${a.owner[p]}`);
@@ -337,7 +340,7 @@ export async function createCompiler(
         .toBuffer();
       const program: InkProgram = {
         schema: 1,
-        algorithm: "topology-v1",
+        algorithm: legacy ? "topology-v1" : "cursive-v2",
         text,
         width,
         height,

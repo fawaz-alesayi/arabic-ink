@@ -37,9 +37,32 @@ export async function analyzeGlyph(
     { length: width * height },
     (_, i) => raw[i * 4 + 3]!,
   );
+  return {
+    id,
+    path,
+    bounds: {
+      x: x / scale,
+      y: y / scale,
+      width: width / scale,
+      height: height / scale,
+    },
+    width,
+    height,
+    scale,
+    ...analyzeMask(alpha, width, height),
+  };
+}
+
+export function analyzeMask(
+  alpha: Uint8Array,
+  width: number,
+  height: number,
+  em?: number,
+  initial?: (p: number) => boolean,
+) {
   const mask = Uint8Array.from(alpha, (a) => (a > 100 ? 1 : 0)),
     fieldMask = Uint8Array.from(alpha, (a) => (a ? 1 : 0));
-  const trails = planTrails(mask, width, height),
+  const trails = planTrails(mask, width, height, em, initial),
     field = arrivalField(fieldMask, width, height, trails),
     warnings: string[] = [];
   // Anti-aliased edge pixels can form isolated islands below the skeleton threshold.
@@ -78,17 +101,6 @@ export async function analyzeGlyph(
   if (trails.length > 16)
     warnings.push(`complex-topology:${trails.length}-trails`);
   return {
-    id,
-    path,
-    bounds: {
-      x: x / scale,
-      y: y / scale,
-      width: width / scale,
-      height: height / scale,
-    },
-    width,
-    height,
-    scale,
     alpha,
     trails,
     ...field,

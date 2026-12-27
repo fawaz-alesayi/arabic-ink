@@ -6,12 +6,14 @@ Compile font data and text ahead of time. Ship a small, dependency-free player a
 
 This targets known text in headings, illustrations and motion design. Arbitrary user-entered text requires a server/build compilation step. Layout is baked: change text, font axes, OpenType features or line breaks and recompile. There is no runtime font download and no automatic CSS reflow.
 
+**Keep Arabic Ink standalone.** In [Tegaki 1.1.0's plugin contract](https://github.com/gkurt/tegaki/blob/32654a4cfb0fa6a2873264cf693316acd59d1627/packages/renderer/src/core/types.ts#L376-L414), geometry operates on one stroke and timing returns one entry per existing stroke. Arabic Ink has to join outlines before either of those stages, change stroke count and compute shared pixel ownership. A custom painter could host another renderer, but would still require this compiler and duplicate playback responsibilities. An adapter can drive progress without making the compiler a plugin.
+
 ## Shared inference, not font profiles
 
 1. Decode TTF/OTF/TTC/WOFF/WOFF2. Resolve Unicode bidi runs and shape them with HarfBuzz.
-2. Rasterize each shaped glyph's original outline at a chosen pixels-per-em resolution.
-3. Thin the ink into a connected skeleton, compress it to a graph, prune short outline-induced twigs and traverse its edges. Prefer available cycles over bridge edges; allow pen lifts instead of drawing across whitespace.
-4. Infer body/mark order from component area and GDEF classes. Draw word bodies before detached marks. The same rules apply to every font.
+2. Group eligible Arabic clusters into joined parts. Rasterize positioned base outlines together at the chosen pixels-per-em resolution; keep unjoined glyphs and GDEF marks separate.
+3. Thin the ink into a connected skeleton, compress it to a graph, prune short outline-induced twigs and traverse its edges. Prefer available cycles over bridge edges, retrace short teeth, lift at tall arms and resume at their forks.
+4. Infer body/mark order from component area and GDEF classes. Release detached marks by joined part, supporting stroke or word. See [motion and calibration](motion.md). The same rules apply to every font.
 5. Propagate path arrival times through the actual ink, not across blank counters. Rasterize the whole original shaped outline separately so the final alpha mask remains the font's original geometry at the chosen resolution.
 6. Encode 16-bit reveal time and 8-bit ink alpha in an opaque PNG. Runtime frames change per-instance progress, rectangle and color. The shader reveals the already-computed ink.
 

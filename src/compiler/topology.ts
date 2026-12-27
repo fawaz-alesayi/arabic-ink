@@ -307,10 +307,60 @@ function closingPath(edges: Edge[], excluded: Edge, from: number, to: number) {
     }
   return [];
 }
+// Look through small serifs on a rising branch. Only follow a unique
+// continuation; never consume a loop or a second substantial branch.
+function risingArm(
+  edges: Edge[],
+  from: number,
+  first: Edge,
+  w: number,
+  em: number,
+) {
+  let edge = first,
+    node = from;
+  const path: number[] = [from],
+    used: Edge[] = [];
+  let length = 0;
+  for (let hop = 0; hop < 8; hop++) {
+    if (used.includes(edge) || edge.a === edge.b) return;
+    used.push(edge);
+    const pixels = edge.a === node ? edge.pixels : [...edge.pixels].reverse();
+    path.push(...pixels.slice(1));
+    length += edge.length;
+    node = pixels.at(-1)!;
+    const exits = incident(edges, node).filter((e) => e !== edge);
+    if (!exits.length) {
+      if (Math.floor(node / w) < Math.floor(from / w))
+        return { path, used, length, tip: node };
+      return;
+    }
+    if (Math.floor(node / w) >= Math.floor(from / w) - em * 0.09) return;
+    const tip = (e: Edge) => (e.a === node ? e.b : e.a);
+    const next = exits.sort(
+      (a, b) => Math.floor(tip(a) / w) - Math.floor(tip(b) / w),
+    )[0]!;
+    if (Math.floor(tip(next) / w) >= Math.floor(node / w)) return;
+    for (const spur of exits.slice(1)) {
+      if (spur.length > em * 0.22 || degree(edges, tip(spur)) !== 1) return;
+      const side = spur.a === node ? spur.pixels : [...spur.pixels].reverse();
+      path.push(...side.slice(1), ...side.slice(0, -1).reverse());
+      length += 2 * spur.length;
+      used.push(spur);
+    }
+    edge = next;
+  }
+}
+
 /** A minimum-ish trail cover with Fleury's bridge rule: close available loops before leaving them.
- * More than two odd vertices requires pen lifts. No Hamiltonian constraint or forced cross-ink jumps.
+ * With cursive routing, permit short retraces and lift at long branches. No Hamiltonian constraint or forced cross-ink jumps.
  */
-export function planTrails(mask: Uint8Array, w: number, h: number): Trail[] {
+export function planTrails(
+  mask: Uint8Array,
+  w: number,
+  h: number,
+  em?: number,
+  initial?: (p: number) => boolean,
+): Trail[] {
   const original = components(mask, w, h),
     s = skeletonize(mask, w, h),
     radius = distanceField(mask, w, h),
@@ -333,7 +383,10 @@ export function planTrails(mask: Uint8Array, w: number, h: number): Trail[] {
           db = degree(edges, e.b);
         const tip =
           da === 1 && db > 2 ? e.a : db === 1 && da > 2 ? e.b : undefined;
-        if (tip !== undefined && e.length < Math.max(2, radius[tip]! * 1.15))
+        if (
+          tip !== undefined &&
+          e.length < Math.max(2, radius[tip]! * 1.15, (em ?? 0) * 0.051)
+        )
           e.used = true;
       }
     if (!edges.some((e) => !e.used)) {
@@ -350,20 +403,75 @@ export function planTrails(mask: Uint8Array, w: number, h: number): Trail[] {
       });
       continue;
     }
+    let resume: number | undefined;
     while (edges.some((e) => !e.used)) {
       const active = nodes.filter((n) => incident(edges, n).length);
       const odd = active.filter((n) => degree(edges, n) % 2 === 1);
-      const candidates = odd.length ? odd : active;
+      const tips = em ? odd.filter((n) => degree(edges, n) === 1) : [];
+      // An initial loop has no free tip. Its junction is a valid start;
+      // otherwise the highest surviving tip can belong to the next letter.
+      const entries = initial ? odd.filter(initial) : [];
+      const candidates =
+        entries.length && !tips.some((n) => initial?.(n))
+          ? entries
+          : tips.length
+            ? tips
+            : odd.length
+              ? odd
+              : active;
       // Arabic travel begins toward the upper/right extent; graph connectivity decides the rest.
-      const score = (n: number) => Math.floor(n / w) * 0.8 - (n % w);
-      let current = candidates.reduce((a, b) => (score(a) < score(b) ? a : b)),
+      const score = (n: number) =>
+        Math.floor(n / w) * (em ? 0.08 : 0.8) -
+        (n % w) -
+        (initial?.(n) ? w : 0);
+      let current: number =
+          resume ?? candidates.reduce((a, b) => (score(a) < score(b) ? a : b)),
         prev: number | undefined;
+      resume = undefined;
       const route: number[] = [current];
       let length = 0,
         cyclic = false;
       while (true) {
         const choices = incident(edges, current);
         if (!choices.length) break;
+        // At a fork on a right-to-left run, visit rising terminal arms
+        // before departing to the left. A short tooth is cheap to retrace;
+        // a long arm ends the stroke. Neither operation invents a chord.
+        if (
+          em &&
+          choices.length > 1 &&
+          route.length > 1 &&
+          choices.every((e) => isBridge(edges, e))
+        ) {
+          const other = (edge: Edge) => (edge.a === current ? edge.b : edge.a);
+          const arm = choices
+            .flatMap((edge) => {
+              const branch = risingArm(edges, current, edge, w, em);
+              return branch &&
+                choices.some(
+                  (exit) =>
+                    exit !== edge &&
+                    other(exit) % w < Math.min(branch.tip % w, current % w),
+                )
+                ? [branch]
+                : [];
+            })
+            .sort((a, b) => a.length - b.length)[0];
+          if (arm) {
+            const { path } = arm;
+            for (const e of arm.used) e.used = true;
+            route.push(...path.slice(1));
+            length += arm.length;
+            if (arm.length > em * 0.38) {
+              resume = current;
+              break;
+            }
+            route.push(...path.slice(0, -1).reverse());
+            length += arm.length;
+            prev = path[1];
+            continue;
+          }
+        }
         const safe = choices.filter((e) => !isBridge(edges, e)),
           towardCycle = safe.length
             ? []

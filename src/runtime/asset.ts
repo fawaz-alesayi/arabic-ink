@@ -10,7 +10,7 @@ export function validateProgram(value: unknown): asserts value is InkProgram {
   const p = value as Partial<InkProgram>;
   if (
     p.schema !== 1 ||
-    p.algorithm !== "topology-v1" ||
+    (p.algorithm !== "topology-v1" && p.algorithm !== "cursive-v2") ||
     typeof p.text !== "string" ||
     typeof p.texture !== "string" ||
     typeof p.fontHash !== "string" ||

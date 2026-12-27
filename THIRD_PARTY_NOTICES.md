@@ -22,3 +22,7 @@ Unicode joining-type facts used in the finite test corpus were verified against 
 ## Optional integrations
 
 React, Solid, Svelte and Vue are optional peer dependencies. GSAP, Motion and Anime.js are also optional peers, loaded only by their recipe entry points. They keep their own licenses. In particular, do not infer that GSAP is MIT merely because Arabic Ink is. No engine implementation is bundled into the published core.
+
+## ADAB research reference
+
+Aggregate timing calibration and evaluation use [ADAB](https://doi.org/10.21227/wpf8-dk19) via [George Kour's historical research archive](https://github.com/kourgeorge/arabic-icr/tree/2989a6fc1c71baa53ca8b6cebb7ca6af06437272/Data). See H. El Abed et al., “On-line Arabic handwriting recognition competition: ADAB database and participating systems,” IJDAR 13 (2010); M. Kherallah et al., “Online Arabic handwriting recognition competition,” ICDAR (2011); H. Boubaker et al., “Online Arabic Databases and Applications,” Guide to OCR for Arabic Scripts (2012). Transformations: pair metadata, deduplicate XY sequences, normalize labels and compute writer-balanced summary statistics. No recordings or writer records are redistributed. The MIT license does not cover the dataset.

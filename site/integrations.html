@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Integrations | Arabic Ink</title><meta name="description" content="Working Arabic Ink examples for React, Solid, Svelte, Vue, GSAP, Motion and Anime.js."/><link rel="icon" href="/favicon.svg" type="image/svg+xml"/></head><body>
-<header class="site-header"><a class="wordmark" href="/">Arabic Ink <span class="version">0.1</span></a><nav aria-label="Main"><a href="/">Font inspector</a><a href="/#performance">Performance</a><a href="https://accelerate.sa/" class="byline">By Accelerate ↗</a></nav></header>
+<header class="site-header"><a class="wordmark" href="/">Arabic Ink <span class="version">0.2</span></a><nav aria-label="Main"><a href="/">Font inspector</a><a href="/#performance">Performance</a><a href="https://github.com/fawaz-alesayi/arabic-ink">GitHub ↗</a><a href="https://accelerate.sa/" class="byline">By Accelerate ↗</a></nav></header>
 <main class="integration-main"><section class="integration-intro"><p class="eyebrow">Same renderer. Your framework.</p><h1>Working integrations.</h1><p>These are real framework mounts, not visual mockups. Each example uses the packaged adapter and the same compiled Amiri asset. <a href="/licenses/amiri.txt">Font license</a>.</p><p class="small muted">Core playback needs no animation library. Use a recipe when you already have a timeline to coordinate.</p></section>
 <section aria-labelledby="framework-heading"><div class="section-title"><div><h2 id="framework-heading">Frameworks</h2><p>Play, scrub, replace the asset, or unmount and mount the component.</p></div><button type="button" id="play-all" class="primary">Replay all four</button></div><div id="frameworks" class="framework-grid"></div></section>
 <section class="recipes" aria-labelledby="recipes-heading"><div class="section-title"><div><p class="eyebrow">Animation recipes</p><h2 id="recipes-heading">One normalized playhead.</h2><p>GSAP, Motion and Anime.js animate progress from 0 to 1. Each recipe is a separate, optional entry point.</p></div></div><div class="recipe-buttons"><button type="button" data-recipe="gsap">Play with GSAP</button><button type="button" data-recipe="motion">Play with Motion</button><button type="button" data-recipe="anime">Play with Anime.js</button><button type="button" id="stop-recipe">Pause</button></div><div id="recipe-surface" class="recipe-surface"></div><label for="recipe-progress">Recipe progress</label><input id="recipe-progress" type="range" min="0" max="100" step="0.1" value="100"/><output id="recipe-status" aria-live="polite">Choose an animation engine.</output><pre><code id="recipe-code">// Native playback needs no extra engine:
@@ -10,9 +10,8 @@ controller.play({ duration: 3000 }); // milliseconds
 import { gsapInk } from 'arabic-ink/recipes/gsap';
 const { animation, dispose } = gsapInk(controller, { duration: 3 });
 // Recipe durations use seconds. Dispose before unmounting.</code></pre></section>
-<section class="quickstart"><p class="eyebrow">Compile first</p><h2>The smallest setup.</h2><p>The source is local and publish-ready; the npm name is not published or reserved yet. In a local checkout:</p><pre><code>bun install
-bun run build
-bun dist/compiler/cli.js --font ./font.ttf \
+<section class="quickstart"><p class="eyebrow">Compile first</p><h2>The smallest setup.</h2><p>Install the package from the <a href="https://github.com/fawaz-alesayi/arabic-ink/releases/tag/v0.2.0">GitHub release</a>:</p><pre><code>bun add https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.2.0/arabic-ink-0.2.0.tgz
+bunx arabic-ink --font ./font.ttf \
   --text "نكتب بالعربية" --out ./public/hello
 
 // In the browser:

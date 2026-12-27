@@ -13,3 +13,4 @@ site/public/catalog/*/*
 !site/public/catalog/*/report.json
 site/public/_test/
 site/public/examples/
+/datasets/

@@ -11,11 +11,11 @@ if (
   (await response.text()).includes("Arabic Ink browser checks")
 )
   console.log(
-    `Open ${url} in your existing Brave Personal profile, then select Run checks. This command never launches an isolated browser.`,
+    `Open ${url} in an isolated test browser, then select Run checks. This command never launches an isolated browser.`,
   );
 else {
   console.log(
-    `Starting the local runner. Open ${url} in your existing Brave Personal profile. No browser is launched automatically.`,
+    `Starting the local runner. Open ${url} in an isolated test browser. No browser is launched automatically.`,
   );
   await run([
     "bun",

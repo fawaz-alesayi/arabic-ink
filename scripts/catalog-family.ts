@@ -33,6 +33,10 @@ const assets: {
   diagnostics: unknown[];
 }[] = [];
 const specimens = [
+  ...["joins", "joins-early", "joins-glyph"].map((id) => ({
+    id,
+    text: "نكتب",
+  })),
   { id: "specimen", text: specimen },
   { id: "extended", text: extendedCorpus },
   ...Array.from({ length: Math.ceil(formLines.length / 4) }, (_, i) => ({
@@ -45,6 +49,13 @@ for (const sample of specimens) {
   const r = await compiler.compile(sample.text, {
     texture: `${sample.id}.png`,
     allowMissingGlyphs: true,
+    motion: sample.id === "joins-glyph" ? "glyph" : "cursive",
+    markTiming:
+      sample.id === "joins-early"
+        ? "stroke"
+        : sample.id === "joins-glyph"
+          ? "word"
+          : "part",
   });
   await writeFile(`${output}/${sample.id}.json`, JSON.stringify(r.program));
   await writeFile(`${output}/${sample.id}.png`, r.png);

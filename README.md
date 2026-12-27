@@ -4,9 +4,15 @@ Arabic handwriting-like animation from font outlines. **Compile once, play anywh
 
 Arabic Ink shapes text with HarfBuzz, infers strokes with one geometry-based algorithm, and compiles the result into a reveal-time texture. The browser player has no runtime dependencies. It supports seeking, reverse scrubbing, pause/resume, looping, reduced motion and shared-canvas batching.
 
-**Status:** experimental v0.1.0, MIT-licensed and prepared for publication. The source repository remains local; nothing has been published to npm. The `arabic-ink` npm name was available when checked on September 12, 2026, but is not reserved.
+**Experimental 0.2.0** · [GitHub release](https://github.com/fawaz-alesayi/arabic-ink/releases/tag/v0.2.0) · MIT · distributed on GitHub, not npm.
 
-The live [font inspector](https://ink.accelerate.sa/) includes the current Google Fonts Arabic catalog, connected text, systematic joining-form sheets, stroke overlays, zoom and a concurrency benchmark. [Working integrations](https://ink.accelerate.sa/integrations.html) cover React, Solid, Svelte, Vue, GSAP, Motion and Anime.js.
+```sh
+bun add https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.2.0/arabic-ink-0.2.0.tgz
+```
+
+[Compare نكتب in Amiri](https://ink.accelerate.sa/?font=amiri&sample=joins#inspector). The pen follows ن into the upper arm of ك, lifts, then resumes at the fork and continues through ت and ب. Use the specimen menu to try earlier dots or compare the old glyph-by-glyph motion. [Watch the comparison](https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.2.0/arabic-ink-motion.mp4) · [ADAB measurements and limitations](docs/motion.md).
+
+The live [font inspector](https://ink.accelerate.sa/) includes a pinned Google Fonts Arabic catalog, connected text, systematic joining-form sheets, stroke overlays, zoom and a concurrency benchmark. [Working integrations](https://ink.accelerate.sa/integrations.html) cover React, Solid, Svelte, Vue, GSAP, Motion and Anime.js.
 
 ## Important limit
 
@@ -14,7 +20,7 @@ An outline does not store pen order. This package produces an **inferred handwri
 
 TTF, OTF, TTC, WOFF and WOFF2 vector fonts are accepted. Contextual forms, positioning and ligatures are shaped before inference. Color paints and bitmap-only glyphs are not reconstructed; color fonts use their single-color base outlines when available. Missing glyphs are errors by default, not silent font substitution.
 
-## Local setup
+## Source checkout
 
 Use Bun 1.4 or newer:
 
@@ -34,7 +40,7 @@ The source package exports become usable after `bun run build`. A publish-ready 
 ## 1. Compile your text
 
 ```sh
-bun dist/compiler/cli.js \
+bunx arabic-ink \
   --font ./fonts/YourFont.ttf \
   --text "نكتب بالعربية" \
   --out ./public/hello \
@@ -42,7 +48,9 @@ bun dist/compiler/cli.js \
   --debug
 ```
 
-This creates `hello.json`, `hello.png`, and optional `hello.debug.json` / `hello.svg`. Only the first two are needed for playback. Keep the font's license with assets you redistribute. Do not assume that owning a font file grants redistribution rights.
+From a built source checkout, substitute `bun dist/compiler/cli.js` for `bunx arabic-ink`. This creates `hello.json`, `hello.png`, and optional `hello.debug.json` / `hello.svg`. Only the first two are needed for playback. Keep the font's license with assets you redistribute. Do not assume that owning a font file grants redistribution rights.
+
+The default is `--motion cursive --mark-timing part`. Use `--mark-timing stroke` for earlier marks or `word` to delay them until the word body is complete. Use `--motion glyph` for legacy word-level, glyph-local planning. The 0.2 player reads both formats; upgrade the player before serving new `cursive-v2` assets.
 
 Use `--text-file` for multiline UTF-8 text and `--axis wght=500` for a variable font. The output is a **filename prefix**, not a directory.
 
@@ -54,6 +62,8 @@ const bytes = await readFile("./font.ttf");
 const result = await compileText(bytes, "نكتب بالعربية", {
   resolution: 256,
   texture: "hello.png",
+  motion: "cursive",
+  markTiming: "part",
   axes: { wght: 500 }, // omit for a non-variable font
   language: "ar",
   direction: "rtl",
@@ -163,16 +173,16 @@ The compiler freezes text, line breaks, font axes and OpenType features. It does
 
 `resolution` is pixels per em. A value of 256 is appropriate for about 128 CSS-pixel text at 2× DPR. The debug SVG is vector; the animation field is not. High zoom exposes the field's pixels, not new stroke detail. Programs are limited to 4096 UTF-16 code units, 8192 pixels per dimension, and 16 megapixels. A GPU can impose a lower maximum texture dimension.
 
-The bidi resolver uses Unicode 13 data from bidi-js. This is separate from HarfBuzz's shaping version. Vertical writing, dynamic reflow, multi-font fallback, color-layer reconstruction and continuous variable-axis animation are not v0.1 features.
+The bidi resolver uses Unicode 13 data from bidi-js. This is separate from HarfBuzz's shaping version. Vertical writing, dynamic reflow, multi-font fallback, color-layer reconstruction and continuous variable-axis animation are not supported.
 
 ## Tests and Google Fonts audit
 
 ```sh
-bun test                   # Compiler, font formats, topology and playback units
+bun run test               # Compiler, font formats, topology and playback units
 bun run typecheck
 bun run build              # ESM, declarations, dependency and gzip-size gate
 bun run test:package       # Fresh Bun install, strict declarations, exports and CLI
-bun run test:browser       # Local runner; use your existing Brave Personal profile
+bun run test:browser       # Local runner; use an isolated test browser
 bun run catalog:restore   # Restore the committed snapshot, validating SHA-256
 bun run catalog:sync      # Refresh and pin Google Fonts metadata/font sources
 bun run catalog:compile   # Full catalog audit + verifier assets

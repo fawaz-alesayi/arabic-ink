@@ -109,10 +109,13 @@ function showFrame(p: number) {
   }
   const stroke = debug?.strokes[current];
   el("stroke-info").textContent = stroke
-    ? `Stroke ${current + 1} / ${debug!.strokes.length} · ${stroke.kind} · glyph ${stroke.glyph}${stroke.cyclic ? " · contains a loop" : ""}`
+    ? `Stroke ${current + 1} / ${debug!.strokes.length} · ${stroke.kind} · ${stroke.clusters && stroke.clusters.length > 1 ? `${stroke.clusters.length} clusters` : `glyph ${stroke.glyph}`}${stroke.cyclic ? " · contains a loop" : ""}`
     : `0 / ${debug?.strokes.length ?? 0} inferred strokes`;
   const point = stroke && penPoint(stroke, p);
-  pen.style.display = point && penInput.checked && p > 0 && p < 1 ? "" : "none";
+  pen.style.display =
+    point && stroke && p <= stroke.end && penInput.checked && p > 0 && p < 1
+      ? ""
+      : "none";
   if (point) {
     pen.setAttribute("cx", `${point[0]}`);
     pen.setAttribute("cy", `${point[1]}`);
@@ -268,6 +271,9 @@ async function loadSample() {
     sampleInput.value === "forms"
       ? `forms-${pageInput.value || 0}`
       : sampleInput.value;
+  const url = new URL(location.href);
+  url.searchParams.set("sample", sampleInput.value);
+  history.replaceState(null, "", url);
   const base = `/catalog/${selected.id}/${id}`,
     previous = controller?.progress ?? 0.45;
   controller?.pause();
@@ -448,7 +454,13 @@ try {
     .toLocaleString();
   el("catalog-date").textContent =
     `Google Fonts snapshot · ${new Date(catalog.fetchedAt).toISOString().slice(0, 10)}. ${catalog.fonts.reduce((n, f) => n + f.files.length, 0)} source files. Defaults plus individual axis endpoints.`;
-  const requested = new URLSearchParams(location.search).get("font");
+  const params = new URLSearchParams(location.search);
+  const requested = params.get("font");
+  const sample = params.get("sample");
+  if (sample && [...sampleInput.options].some((o) => o.value === sample)) {
+    sampleInput.value = sample;
+    el("form-page-label").hidden = sample !== "forms";
+  }
   await selectFont(
     catalog.fonts.find((f) => f.id === requested) ??
       catalog.fonts.find((f) => f.id === "amiri")!,

@@ -1,7 +1,7 @@
 /** A compile-time asset. All coordinates use the raster's pixel grid. */
 export interface InkProgram {
   schema: 1;
-  algorithm: "topology-v1";
+  algorithm: "topology-v1" | "cursive-v2";
   text: string;
   width: number;
   height: number;
@@ -26,6 +26,9 @@ export interface InkDiagnostic {
   cluster?: number;
 }
 export interface InkStroke {
+  /** Logical UTF-16 clusters visited in pen order, when available. */
+  clusters?: number[];
+  /** Glyph and cluster at pen-down, not necessarily the whole stroke. */
   glyph: number;
   cluster: number;
   component: number;
