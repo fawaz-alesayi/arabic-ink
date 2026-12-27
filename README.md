@@ -4,13 +4,13 @@ Arabic handwriting-like animation from font outlines. **Compile once, play anywh
 
 Arabic Ink shapes text with HarfBuzz, infers strokes with one geometry-based algorithm, and compiles the result into a reveal-time texture. The browser player has no runtime dependencies. It supports seeking, reverse scrubbing, pause/resume, looping, reduced motion and shared-canvas batching.
 
-**Experimental 0.2.0** · [GitHub release](https://github.com/fawaz-alesayi/arabic-ink/releases/tag/v0.2.0) · MIT · distributed on GitHub, not npm.
+**Experimental 0.2.1** · [GitHub release](https://github.com/fawaz-alesayi/arabic-ink/releases/tag/v0.2.1) · MIT · distributed on GitHub, not npm.
 
 ```sh
-bun add https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.2.0/arabic-ink-0.2.0.tgz
+bun add https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.2.1/arabic-ink-0.2.1.tgz
 ```
 
-[Compare نكتب in Amiri](https://ink.accelerate.sa/?font=amiri&sample=joins#inspector). The pen follows ن into the upper arm of ك, lifts, then resumes at the fork and continues through ت and ب. Use the specimen menu to try earlier dots or compare the old glyph-by-glyph motion. [Watch the comparison](https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.2.0/arabic-ink-motion.mp4) · [ADAB measurements and limitations](docs/motion.md).
+[Compare نكتب in Amiri](https://ink.accelerate.sa/?font=amiri&sample=joins#inspector). The pen follows ن into the upper arm of ك, lifts, then resumes at the fork and continues through ت and ب. Use the specimen menu to try earlier dots or compare the old glyph-by-glyph motion. [Watch the comparison](https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.2.1/arabic-ink-motion.mp4) · [ADAB measurements and limitations](docs/motion.md).
 
 The live [font inspector](https://ink.accelerate.sa/) includes a pinned Google Fonts Arabic catalog, connected text, systematic joining-form sheets, stroke overlays, zoom and a concurrency benchmark. [Working integrations](https://ink.accelerate.sa/integrations.html) cover React, Solid, Svelte, Vue, GSAP, Motion and Anime.js.
 

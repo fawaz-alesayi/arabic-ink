@@ -85,8 +85,11 @@ console.log('Fresh package: all entry points and compiler passed');
   await run(["bun", "smoke.ts"], consumer);
   await run(
     [
-      "bun",
-      "node_modules/arabic-ink/dist/compiler/cli.js",
+      "bunx",
+      "--no-install",
+      "arabic-ink",
+      "--mark-timing",
+      "stroke",
       "--font",
       resolve("tests/fixtures/fonts/Amiri-Regular.ttf"),
       "--text",

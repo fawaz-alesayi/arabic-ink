@@ -1,8 +1,10 @@
 # Verification record
 
-## 0.2.0 · December 27, 2026
+## 0.2.1 · December 27, 2026
 
 [ADAB benchmark, splits and limitations](motion.md). The release checks cover the compiler, cross-glyph motion on three licensed fonts at three resolutions, branch returns, retraces, boundaries, unchanged final alpha, mark timing, legacy asset loading, package installation and isolated Chromium playback. The inspector adds three motion comparisons for each of the 57 families (570 specimens total). The package is distributed via GitHub Releases only. Historical device and performance numbers below are not measurements of this version.
+
+The 0.2.1 package restores the CLI hashbang removed by transpilation in 0.2.0. The smoke test now calls the installed executable via `bunx --no-install arabic-ink` instead of passing its JavaScript file directly to Bun. The motion algorithm is unchanged.
 
 The 0.2 release run passed 31 unit tests, the fresh Bun package smoke test, and the isolated Chromium browser suite (WebGL2, Canvas2D, context restoration, integrations and reduced motion). The catalog check stepped through all 57 families. At 160 px/em the first two body paths in نكتب visited clusters [0,1] then [1,2,3] in 48 of 57 families. Several Kufi-style fonts split at more teeth; Blaka Hollow and Rakkas also differ at entry. This is a specific geometric check, not a grade for the other nine designs. All 570 specimens reported complete ink assignment.
 

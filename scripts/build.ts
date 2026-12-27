@@ -63,7 +63,13 @@ async function fixDeclarations(directory: string) {
   }
 }
 await fixDeclarations("dist");
-await chmod("dist/compiler/cli.js", 0o755);
+// Bun.Transpiler drops the hashbang. Restore it for executable bin links,
+// including bunx, not just direct "bun path/to/cli.js" invocations.
+const cli = "dist/compiler/cli.js";
+const entry = await readFile(cli, "utf8");
+if (!entry.startsWith("#!"))
+  await writeFile(cli, "#!/usr/bin/env bun\n" + entry);
+await chmod(cli, 0o755);
 const files = new Map<string, string>();
 async function visit(path: string) {
   if (files.has(path)) return;

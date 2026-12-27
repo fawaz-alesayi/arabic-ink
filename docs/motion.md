@@ -1,6 +1,6 @@
 # Arabic motion in 0.2
 
-[Step through نكتب](https://ink.accelerate.sa/?font=amiri&sample=joins#inspector) or [watch three fonts side by side](https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.2.0/arabic-ink-motion.mp4). In Amiri, the first pen-down draws ن into the high arm of ك. The second starts back at the fork and continues through ت and ب. The remaining strokes add the dots. The font joins the two dots of ت into one shape. IBM Plex Sans Arabic separates them.
+[Step through نكتب](https://ink.accelerate.sa/?font=amiri&sample=joins#inspector) or [watch three fonts side by side](https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.2.1/arabic-ink-motion.mp4). In Amiri, the first pen-down draws ن into the high arm of ك. The second starts back at the fork and continues through ت and ب. The remaining strokes add the dots. The font joins the two dots of ت into one shape. IBM Plex Sans Arabic separates them.
 
 ## What the compiler decides
 
