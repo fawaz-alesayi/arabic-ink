@@ -1,6 +1,14 @@
 import { rm } from "node:fs/promises";
 await rm("site/dist/_test", { recursive: true, force: true });
 const catalog = await Bun.file("site/dist/catalog/index.json").json();
+const hero = await Bun.file("site/dist/examples/demo.json").json();
+if (
+  hero.text !== "نكتب" ||
+  hero.algorithm !== "cursive-v2" ||
+  !(await Bun.file("site/dist/examples/" + hero.texture).exists()) ||
+  !(await Bun.file("site/dist/examples/demo.svg").exists())
+)
+  throw Error("Missing or stale handwriting demo");
 let assets = 0;
 for (const font of catalog.fonts) {
   if (!font.verified) throw new Error(`${font.id} has not been audited`);

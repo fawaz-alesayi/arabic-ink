@@ -1,15 +1,14 @@
-.integration-main {
-  max-width: 1280px;
-}
 .integration-intro {
-  padding: 60px 0 40px;
-}
-.integration-intro h1 {
-  font-size: 56px;
-  letter-spacing: -2.5px;
+  padding: 58px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 48px;
 }
 .integration-intro p:not(.eyebrow) {
-  max-width: 750px;
+  margin: 0 0 14px;
+}
+.framework-card,
+.recipe-surface {
+  border-radius: 10px;
 }
 .framework-grid {
   display: grid;
@@ -34,7 +33,7 @@
   font-weight: 600;
 }
 .framework-status {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--blue);
 }
 .framework-surface {
@@ -52,7 +51,7 @@
   flex-wrap: wrap;
 }
 .framework-actions button {
-  font-size: 11px;
+  font-size: 13px;
   padding-inline: 10px;
 }
 .framework-card p {
@@ -61,7 +60,6 @@
 .recipes,
 .quickstart {
   padding: 60px 0;
-  border-bottom: 1px solid var(--line);
 }
 .recipe-buttons {
   display: flex;
@@ -78,19 +76,6 @@
   margin: 24px 0;
   min-height: 180px;
 }
-pre {
-  font-size: 13px;
-  line-height: 1.7;
-  overflow: auto;
-  background: #eeeee8;
-  padding: 24px;
-  border-left: 3px solid var(--blue);
-  margin: 24px 0;
-  tab-size: 2;
-}
-code {
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-}
 .quickstart > p {
   max-width: 750px;
   font-size: 14px;
@@ -103,9 +88,7 @@ code {
   .integration-intro {
     padding-top: 38px;
   }
-  .integration-intro h1 {
-    font-size: 42px;
-  }
+
   .framework-grid {
     grid-template-columns: 1fr;
     gap: 16px;
@@ -118,7 +101,7 @@ code {
   }
   pre {
     padding: 16px;
-    font-size: 11px;
+    font-size: 13px;
   }
   .recipes,
   .quickstart {

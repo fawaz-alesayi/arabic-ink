@@ -71,12 +71,12 @@ for (const framework of Object.keys(imports) as Framework[]) {
   mount();
   card.querySelector<HTMLElement>("p")!.textContent =
     framework === "react"
-      ? "Includes React Strict Mode setup → cleanup → setup."
+      ? "React Strict Mode mounts the component twice to check cleanup."
       : framework === "solid"
-        ? "Fine-grained lifecycle primitive; reactive asset accessor."
+        ? "The Solid component updates when its asset changes."
         : framework === "svelte"
-          ? "Svelte action with update and destroy lifecycle."
-          : "Vue composable and component; reactive asset replacement.";
+          ? "A Svelte action updates the animation and cleans up on removal."
+          : "The Vue component watches for a new asset and updates the canvas.";
   slider.addEventListener("input", () =>
     controller?.seek(Number(slider.value) / 100),
   );

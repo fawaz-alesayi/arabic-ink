@@ -1,58 +1,76 @@
 # Arabic Ink
 
-Arabic handwriting-like animation from font outlines. **Compile once, play anywhere.**
+Animate Arabic text on the web using your own font. Arabic Ink draws from right to left, follows joins across letters, and lets you choose when the dots appear.
 
-Arabic Ink shapes text with HarfBuzz, infers strokes with one geometry-based algorithm, and compiles the result into a reveal-time texture. The browser player has no runtime dependencies. It supports seeking, reverse scrubbing, pause/resume, looping, reduced motion and shared-canvas batching.
+[Try 57 fonts](https://ink.accelerate.sa/#inspector) · [See framework examples](https://ink.accelerate.sa/integrations.html) · [Download v0.2.1](https://github.com/fawaz-alesayi/arabic-ink/releases/tag/v0.2.1)
 
-**Experimental 0.2.1** · [GitHub release](https://github.com/fawaz-alesayi/arabic-ink/releases/tag/v0.2.1) · MIT · distributed on GitHub, not npm.
+## When to use it
+
+Use Arabic Ink for a heading, invitation, title sequence or other short text you know in advance. You compile the font and text locally with Bun. Your site serves two files: a JSON description and a PNG that tells the player when to reveal each pixel. You don’t need to ship the font or install an animation library for playback.
+
+The layout is fixed. If the wording, font settings or line breaks change, compile it again. For editable text or paragraphs that need to wrap as the screen changes, use ordinary HTML text.
+
+**The strokes are estimates.** Fonts describe the finished shapes, not how a person wrote them. Inspect the motion before shipping, especially with decorative letters and overlapping strokes.
+
+## Quick start
+
+This example uses Bun 1.4 or newer and a browser project with a bundler such as Vite. The package is distributed through GitHub Releases, not npm.
+
+### 1. Install and compile
+
+Replace `./font.ttf` with a font that covers the text.
 
 ```sh
 bun add https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.2.1/arabic-ink-0.2.1.tgz
+bunx arabic-ink --font ./font.ttf \
+  --text "نكتب بالعربية" --out ./public/hello
 ```
 
-[Compare نكتب in Amiri](https://ink.accelerate.sa/?font=amiri&sample=joins#inspector). The pen follows ن into the upper arm of ك, lifts, then resumes at the fork and continues through ت and ب. Use the specimen menu to try earlier dots or compare the old glyph-by-glyph motion. [Watch the comparison](https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.2.1/arabic-ink-motion.mp4) · [ADAB measurements and limitations](docs/motion.md).
+Keep `hello.json` and `hello.png` together. The `--out` argument is a filename prefix. Use `--debug` to also save the original outlines as SVG and the estimated paths as debug JSON.
 
-The live [font inspector](https://ink.accelerate.sa/) includes a pinned Google Fonts Arabic catalog, connected text, systematic joining-form sheets, stroke overlays, zoom and a concurrency benchmark. [Working integrations](https://ink.accelerate.sa/integrations.html) cover React, Solid, Svelte, Vue, GSAP, Motion and Anime.js.
+### 2. Keep the text in your HTML
 
-## Important limit
-
-An outline does not store pen order. This package produces an **inferred handwriting-like reveal**, not a guaranteed reconstruction of a calligrapher's strokes. It uses no hand-authored font profiles, but one shared algorithm does not make every decorative font's motion correct. Inspect the result before shipping it.
-
-TTF, OTF, TTC, WOFF and WOFF2 vector fonts are accepted. Contextual forms, positioning and ligatures are shaped before inference. Color paints and bitmap-only glyphs are not reconstructed; color fonts use their single-color base outlines when available. Missing glyphs are errors by default, not silent font substitution.
-
-## Source checkout
-
-Use Bun 1.4 or newer:
-
-```sh
-bun install --frozen-lockfile
-bun run check
-# First run only: restore the pinned fonts and generate the inspector assets.
-bun run catalog:restore
-bun run catalog:compile
-bun run dev
+```html
+<h1 id="hello" lang="ar" dir="rtl">نكتب بالعربية</h1>
 ```
 
-Catalog compilation takes several minutes and needs the font downloads. Ordinary unit tests and the small browser test runner do not need the full catalog.
+### 3. Play the animation
 
-The source package exports become usable after `bun run build`. A publish-ready local archive can be created with `bun pm pack`; this does not publish it.
+Run this in your browser entry module after the heading exists:
 
-## 1. Compile your text
+```js
+import { loadInk, mountInk } from "arabic-ink";
 
-```sh
-bunx arabic-ink \
-  --font ./fonts/YourFont.ttf \
-  --text "نكتب بالعربية" \
-  --out ./public/hello \
-  --resolution 256 \
-  --debug
+const asset = await loadInk("/hello.json");
+const host = document.querySelector("#hello");
+const view = mountInk(host, asset, { duration: 3000 });
 ```
 
-From a built source checkout, substitute `bun dist/compiler/cli.js` for `bunx arabic-ink`. This creates `hello.json`, `hello.png`, and optional `hello.debug.json` / `hello.svg`. Only the first two are needed for playback. Keep the font's license with assets you redistribute. Do not assume that owning a font file grants redistribution rights.
+The heading stays readable while the files load. The player keeps text available to screen readers and shows the finished phrase immediately for visitors who prefer reduced motion. Call `view.destroy()` when removing the heading.
 
-The default is `--motion cursive --mark-timing part`. Use `--mark-timing stroke` for earlier marks or `word` to delay them until the word body is complete. Use `--motion glyph` for legacy word-level, glyph-local planning. The 0.2 player reads both formats; upgrade the player before serving new `cursive-v2` assets.
+To build timeline controls, use `view.controller.pause()`, `view.controller.seek(0.5)` and `view.controller.play({ duration: 3000 })`. Seeking pauses playback; progress runs from 0 to 1. Durations in the native player are milliseconds.
 
-Use `--text-file` for multiline UTF-8 text and `--axis wght=500` for a variable font. The output is a **filename prefix**, not a directory.
+`mountInk()` manages the host’s children while mounted. If your framework owns the markup, use a [framework adapter](#frameworks-and-animation-engines) or `bindInk(canvas, fallback, asset, options)`.
+
+## Choose when to add dots
+
+[Step through نكتب in Amiri](https://ink.accelerate.sa/?font=amiri&sample=joins#inspector). The first stroke carries ن into the upper arm of ك. The pen lifts and returns to the fork, then continues through ت and ب. The connected word takes more than one stroke.
+
+| CLI flag                       | When the pen adds marks                                      |
+| ------------------------------ | ------------------------------------------------------------ |
+| `--mark-timing part` (default) | After each connected group of letters                        |
+| `--mark-timing stroke`         | After the first stroke that touches the corresponding letter |
+| `--mark-timing word`           | After the body of the whole word                             |
+
+[Watch the three-way comparison](https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.2.1/arabic-ink-motion.mp4) or [read how we used ADAB recordings to calibrate timing](docs/motion.md). These choices describe different writing habits, not a single correct order.
+
+The default `--motion cursive` plans across glyph boundaries. Use `--motion glyph` to reproduce the 0.1 behavior. The 0.2 player reads both formats; upgrade the player before serving new `cursive-v2` files.
+
+## Compile from TypeScript
+
+Use a trusted TTF, OTF, TTC, WOFF or WOFF2 file. The compiler shapes contextual letters and ligatures with HarfBuzz. Missing glyphs cause an error by default. Color fonts use their single-color base outlines; bitmap-only glyphs aren’t supported. Check your font license before publishing.
+
+In the CLI, use `--text-file` for multiline UTF-8 input or `--axis wght=500` for a variable font. The equivalent compiler options are shown below.
 
 ```ts
 import { readFile, writeFile } from "node:fs/promises";
@@ -79,31 +97,6 @@ compiler.clearCache();
 ```
 
 Compile trusted fonts in a build process. The input limits are not a sandbox for native font/image dependencies. Isolate compilation if accepting untrusted uploads.
-
-## 2. Play it
-
-```html
-<div id="hello">نكتب بالعربية</div>
-```
-
-```ts
-import { loadInk, mountInk } from "arabic-ink";
-
-const host = document.querySelector<HTMLElement>("#hello");
-if (!host) throw new Error("Missing host");
-const asset = await loadInk("/hello.json"); // load once, share the result
-const view = mountInk(host, asset, { autoplay: false });
-
-view.controller.seek(0.35); // immediate, reversible, normalized 0–1
-view.controller.play({ duration: 3000 }); // native duration: milliseconds
-view.controller.pause();
-view.controller.play({ duration: 3000, loop: true });
-
-// On teardown: stops playback, releases GPU resources and restores host children.
-view.destroy();
-```
-
-`mountInk()` owns the host's children while mounted. For framework-owned markup, use a framework adapter or `bindInk(canvas, fallback, asset, options)` instead. The fallback remains real text in the accessibility tree. Do not put a live region around animated text.
 
 ## Many concurrent instances
 
@@ -174,6 +167,19 @@ The compiler freezes text, line breaks, font axes and OpenType features. It does
 `resolution` is pixels per em. A value of 256 is appropriate for about 128 CSS-pixel text at 2× DPR. The debug SVG is vector; the animation field is not. High zoom exposes the field's pixels, not new stroke detail. Programs are limited to 4096 UTF-16 code units, 8192 pixels per dimension, and 16 megapixels. A GPU can impose a lower maximum texture dimension.
 
 The bidi resolver uses Unicode 13 data from bidi-js. This is separate from HarfBuzz's shaping version. Vertical writing, dynamic reflow, multi-font fallback, color-layer reconstruction and continuous variable-axis animation are not supported.
+
+## Run the source checkout
+
+```sh
+bun install --frozen-lockfile
+bun run check
+# To run the full site, restore the pinned fonts and build the samples:
+bun run catalog:restore
+bun run catalog:compile
+bun run dev
+```
+
+The catalog takes several minutes to compile. Unit tests use the licensed fonts in this repository and don’t need the full catalog. To use the CLI from a built checkout, replace `bunx arabic-ink` with `bun dist/compiler/cli.js`.
 
 ## Tests and Google Fonts audit
 

@@ -1,4 +1,5 @@
 import "./style.css";
+import "./demo";
 import {
   createInkScene,
   loadInk,
@@ -108,9 +109,15 @@ function showFrame(p: number) {
     current = next;
   }
   const stroke = debug?.strokes[current];
+  const description =
+    stroke?.kind === "mark"
+      ? "Dot or mark"
+      : (stroke?.clusters?.length ?? 0) > 1
+        ? "Joined letters"
+        : "Letter stroke";
   el("stroke-info").textContent = stroke
-    ? `Stroke ${current + 1} / ${debug!.strokes.length} · ${stroke.kind} · ${stroke.clusters && stroke.clusters.length > 1 ? `${stroke.clusters.length} clusters` : `glyph ${stroke.glyph}`}${stroke.cyclic ? " · contains a loop" : ""}`
-    : `0 / ${debug?.strokes.length ?? 0} inferred strokes`;
+    ? `Stroke ${current + 1} of ${debug!.strokes.length} · ${description}${stroke.cyclic ? " · Loop" : ""}`
+    : `0 of ${debug?.strokes.length ?? 0} strokes`;
   const point = stroke && penPoint(stroke, p);
   pen.style.display =
     point && stroke && p <= stroke.end && penInput.checked && p > 0 && p < 1
@@ -201,17 +208,17 @@ function diagnostics() {
     target.append(node);
   };
   p(
-    `Assigned ink: ${(debug.coverage * 100).toFixed(3)}%. ${asset.program.strokes} inferred strokes. Compiled at ${asset.program.resolution} pixels/em, ${asset.program.width} × ${asset.program.height} pixels. Renderer: ${scene.backend}.`,
+    `Ink covered: ${(debug.coverage * 100).toFixed(3)}%. ${asset.program.strokes} estimated strokes. Compiled at ${asset.program.resolution} pixels/em, ${asset.program.width} × ${asset.program.height} pixels. Renderer: ${scene.backend}.`,
   );
   p(
-    "Coverage checks assignment of ink pixels, not calligraphic pen order. Blank outline glyphs may be intentional font positioning or spacing glyphs.",
+    "Coverage counts the ink that was assigned to a stroke. A full score doesn’t guarantee natural pen movement.",
   );
   const grouped = new Map<string, number>();
   for (const d of asset.program.diagnostics)
     grouped.set(d.code, (grouped.get(d.code) ?? 0) + 1);
   if (!grouped.size)
     p(
-      "No mechanical diagnostics for this specimen. Inspect the inferred motion before using it.",
+      "The compiler found no missing characters or other issues in this sample.",
     );
   else
     for (const [code, count] of grouped)
@@ -220,7 +227,7 @@ function diagnostics() {
       );
   el("diagnostic-count").textContent = grouped.size
     ? `${asset.program.diagnostics.length} notes`
-    : "No mechanical warnings";
+    : "No warnings";
 }
 function renderFonts() {
   const query = el<HTMLInputElement>("font-search").value.toLowerCase(),
@@ -236,11 +243,27 @@ function renderFonts() {
     button.className = "font-option";
     button.setAttribute("aria-pressed", `${font.id === selected?.id}`);
     button.textContent = font.family;
+    const preview = document.createElement("img");
+    preview.alt = "";
+    preview.width = 54;
+    preview.height = 36;
+    preview.loading = "lazy";
+    preview.src = `/catalog/${font.id}/joins.svg`;
+    button.append(preview);
     const meta = document.createElement("span");
     meta.textContent = `${font.category.replaceAll("_", " ").toLowerCase()}${font.color ? " · color base" : ""}`;
     button.append(meta);
     button.addEventListener("click", () => selectFont(font));
     list.append(button);
+  }
+  const active = list.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+  if (active) {
+    const box = active.getBoundingClientRect(),
+      bounds = list.getBoundingClientRect();
+    if (box.right > bounds.right || box.left < bounds.left)
+      list.scrollLeft += box.left - bounds.left;
+    if (box.bottom > bounds.bottom || box.top < bounds.top)
+      list.scrollTop += box.top - bounds.top;
   }
   if (!filtered.length) {
     const p = document.createElement("p");
@@ -254,7 +277,7 @@ async function selectFont(font: CatalogFont) {
   renderFonts();
   el("font-name").textContent = font.family;
   el("font-meta").textContent =
-    `${font.designers.join(", ")} · ${font.color ? "Single-color base outline" : "Default font instance"}`;
+    `${font.designers.join(", ")} · ${font.color ? "Single-color base outline" : "Default style"}`;
   el<HTMLAnchorElement>("font-source").href = font.source;
   el<HTMLAnchorElement>("report-link").href = `/catalog/${font.id}/report.json`;
   el<HTMLAnchorElement>("license-link").href = `/licenses/${font.id}.txt`;
@@ -279,7 +302,7 @@ async function loadSample() {
   controller?.pause();
   stage.hidden = true;
   el("play").textContent = "Play";
-  setStatus("Loading compiled specimen…");
+  setStatus("Loading sample…");
   document
     .querySelectorAll<
       HTMLButtonElement | HTMLInputElement
@@ -301,7 +324,10 @@ async function loadSample() {
     controller?.destroy();
     asset = nextAsset;
     debug = nextDebug;
-    controller = scene.add(asset, { progress: previous });
+    controller = scene.add(asset, {
+      progress: previous,
+      color: [0.024, 0.094, 0.72, 1],
+    });
     el("accessible-specimen").textContent = asset.program.text;
     stage.hidden = false;
     renderPaths();
@@ -323,13 +349,13 @@ async function loadSample() {
     ).length;
     setStatus(
       missing
-        ? `${missing} unsupported glyphs in this specimen are omitted. See diagnostics.`
-        : "Ready. Scrub in either direction; zoom to inspect a stroke.",
+        ? `${missing} missing characters. See font details.`
+        : "Drag the slider to move through the strokes.",
     );
   } catch (error) {
     if (turn !== generation || request.signal.aborted) return;
     setStatus(
-      error instanceof Error ? error.message : "Could not load this specimen",
+      error instanceof Error ? error.message : "Could not load this sample",
       true,
     );
   }
@@ -410,6 +436,7 @@ el("run-benchmark").addEventListener("click", async () => {
   const button = el<HTMLButtonElement>("run-benchmark"),
     output = el("benchmark-result");
   button.disabled = true;
+  el("benchmark-canvas").hidden = false;
   let remaining = -1;
   try {
     const result = await runBenchmark(
@@ -453,10 +480,12 @@ try {
     .reduce((n, f) => n + f.summary.glyphChecks, 0)
     .toLocaleString();
   el("catalog-date").textContent =
-    `Google Fonts snapshot · ${new Date(catalog.fetchedAt).toISOString().slice(0, 10)}. ${catalog.fonts.reduce((n, f) => n + f.files.length, 0)} source files. Defaults plus individual axis endpoints.`;
+    `Google Fonts snapshot · ${new Date(catalog.fetchedAt).toISOString().slice(0, 10)}. ${catalog.fonts.reduce((n, f) => n + f.files.length, 0)} font files.`;
   const params = new URLSearchParams(location.search);
   const requested = params.get("font");
-  const sample = params.get("sample");
+  const sample =
+    params.get("sample") ??
+    (matchMedia("(max-width: 760px)").matches ? "joins" : "specimen");
   if (sample && [...sampleInput.options].some((o) => o.value === sample)) {
     sampleInput.value = sample;
     el("form-page-label").hidden = sample !== "forms";
