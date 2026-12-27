@@ -9,10 +9,28 @@ if (
   !(await Bun.file("site/dist/examples/demo.svg").exists())
 )
   throw Error("Missing or stale handwriting demo");
+for (const lang of ["en", "ar"]) {
+  const folder = lang === "ar" ? "ar/" : "";
+  for (const page of ["index", "integrations"]) {
+    const html = await Bun.file(`site/dist/${folder}${page}.html`).text();
+    if (
+      !html.includes(`lang="${lang}"`) ||
+      !html.includes('class="language"') ||
+      (lang === "ar" && !html.includes('dir="rtl"'))
+    )
+      throw Error(`Missing language switch or direction in ${folder}${page}`);
+    if (page === "index" && !html.includes('value="lam-lifted"'))
+      throw Error("Missing pen style example");
+  }
+}
 let assets = 0;
 for (const font of catalog.fonts) {
   if (!font.verified) throw new Error(`${font.id} has not been audited`);
   for (const id of [
+    "lam",
+    "lam-lifted",
+    "lam-isolated",
+    "joins-lifted",
     "joins",
     "joins-early",
     "joins-glyph",

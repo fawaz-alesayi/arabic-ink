@@ -1,4 +1,37 @@
-# Arabic motion in 0.2
+# Arabic handwriting motion
+
+## 0.3: How should the pen enter لا?
+
+[Watch the before-and-after comparison](https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.3.0/arabic-ink-0.3.0.mp4). In Amiri at 160 px/em, 0.2.1 traced the second upright in سلام **upward**, from the crossing at (149, 90) to the tip at (92, 34). The new planner draws this edge in the other direction. The final outlines are identical.
+
+The compiler looks for a lām followed by an alif (including أ إ آ ٱ, allowing intervening marks). In the same connected component, look for two high endpoints belonging to that pair. Follow the upper-left branch to the first real junction and reserve it for a separate downstroke. Don't cut through the crossing, join disconnected ink, or assume that two endpoints alone prove there's a fork. [Standalone لا](https://ink.accelerate.sa/?font=amiri&sample=lam-isolated#inspector) starts at the right tip when this test succeeds.
+
+- [Flowing](https://ink.accelerate.sa/?font=amiri&sample=lam#inspector) carries the preceding stroke up the lām, retraces that stem and completes the lower part before returning for the alif.
+- [Lifted](https://ink.accelerate.sa/?font=amiri&sample=lam-lifted#inspector) stops at the junction and restarts at the top of the lām. It can also reverse entry to long, simple terminal branches such as the kāf arm in نكتب.
+
+These choices affect **path planning**, so they belong in the compiler. No extra geometry or random selection is needed during playback. They are independent of the three mark schedules below. They are not handwriting recognition, and a font with different topology may give the same result for both. Older assets keep their original motion until recompiled.
+
+### Checking variation in ADAB
+
+For a visual check we plotted stroke boundaries and starting points in 162 recordings: six examples each for 16 randomly selected words and 11 single-word labels containing لا. In جلال, تلابت and صلامبو we saw writers continue up the lām, with a separate downstroke for the alif. In بلاريجيا some lifted before starting the lām. In لالة the crossing could also be continuous. The timing of small detached strokes varied even within a word such as مثلين. These are observations, not labeled letter boundaries or estimates of how often each style occurs. The presets don't cover every variant.
+
+We also measured both plans against 1,150 recordings from the same ADAB snapshot described below. Using the paired, deduplicated records, strip combining marks, sort unique labels and shuffle with seed 271828. Take 64 Arabic words of 3–8 letters without لا (979 recordings, 113 writers), then separately check all 11 single-word labels containing لا (171 recordings, 76 writers). These groups can share writers. This is an **exploratory check**, not a new held-out evaluation.
+
+Mean absolute errors at 160 px/em, averaged within each writer and then across writers. Count is the number of pen-downs; span is the widest pen-down's share of total horizontal extent, in percentage points. Lower is closer. Each cell shows **flowing → lifted**.
+
+| Font                 | Random: count |  Random: span | With لا: count | With لا: span |
+| -------------------- | ------------: | ------------: | -------------: | ------------: |
+| Amiri                |   1.45 → 1.45 | 11.86 → 11.76 |    1.29 → 1.07 |  8.26 → 11.88 |
+| IBM Plex Sans Arabic |   1.56 → 1.56 | 12.48 → 12.51 |    0.81 → 1.16 |   7.02 → 8.82 |
+| Reem Kufi            |   2.53 → 2.53 | 12.50 → 12.39 |    1.53 → 2.08 | 10.17 → 11.06 |
+
+For Amiri with لا, lifting brought the stroke count closer but worsened span. Flowing was closer on both measures for the other two fonts. **Neither measure detects reversing a stroke.** We checked direction separately with the plotted traces and regression tests. Neither proxy proves a word looks natural, or tells us how an individual writer would write it. We kept flowing as the default.
+
+To repeat the aggregate check from a source checkout, run `bun scripts/audit-motion.ts /path/to/paired.json`. Supply a JSON array of records with a string `label`, numeric `writer` ID and `points` (an array of pen-downs, each an ordered array of [x, y] pairs). The script prints span as a fraction; multiply by 100 for the table. No ADAB traces are distributed.
+
+## 0.2 baseline: joining and mark timing
+
+The following describes the original planner and its historical calibration and evaluation, not a rerun with 0.3.
 
 [Step through نكتب](https://ink.accelerate.sa/?font=amiri&sample=joins#inspector) or [watch three fonts side by side](https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.2.1/arabic-ink-motion.mp4). In Amiri, the first pen-down draws ن into the high arm of ك. The second starts back at the fork and continues through ت and ب. The remaining strokes add the dots. The font joins the two dots of ت into one shape. IBM Plex Sans Arabic separates them.
 

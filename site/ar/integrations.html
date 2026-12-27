@@ -1,0 +1,130 @@
+<!doctype html>
+
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <title>أمثلة الاستخدام | Arabic Ink</title>
+    <meta
+      content="جرّب الكتابة العربية مع React وSolid وSvelte وVue، وزامنها مع عناصر الصفحة."
+      name="description"
+    />
+    <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+    <link
+      href="https://ink.accelerate.sa/ar/integrations.html"
+      hreflang="ar"
+      rel="alternate"
+    />
+    <link
+      href="https://ink.accelerate.sa/integrations.html"
+      hreflang="en"
+      rel="alternate"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <a aria-label="الصفحة الرئيسية" class="wordmark" href="/ar/"
+        ><svg aria-hidden="true" viewbox="0 0 32 32">
+          <path d="M25 10c-2-5-10-5-12 1s7 8 10 2c2 10-9 15-17 11"></path></svg
+        >Arabic Ink<span class="version">0.3.0</span></a
+      >
+      <nav aria-label="التنقل الرئيسي">
+        <a href="/ar/#inspector"> الخطوط </a><a href="/ar/#start"> التثبيت </a
+        ><a aria-current="page" href="/ar/integrations.html"> أمثلة </a
+        ><a href="https://github.com/fawaz-alesayi/arabic-ink">GitHub ↗</a>
+        <a class="language" href="/integrations.html" hreflang="en" lang="en"
+          >English</a
+        >
+      </nav>
+    </header>
+    <main class="integration-main">
+      <section class="integration-intro">
+        <div>
+          <p class="eyebrow">أمثلة عملية</p>
+          <h1>حرّك النص <br /><em> في تطبيقك </em></h1>
+        </div>
+        <div>
+          <p>
+            تعرض الأمثلة العبارة نفسها
+            <a href="/licenses/amiri.txt">بالخط الأميري</a>. جرّب تغيير النص
+            أثناء الكتابة، أو أزل المكوّن ثم أعده لترى كيف يتعامل إطار العمل مع
+            هذه التغييرات.
+          </p>
+          <a href="/ar/#start"> ابدأ بمثال JavaScript ← </a>
+        </div>
+      </section>
+      <section aria-labelledby="framework-heading">
+        <div class="section-title">
+          <div>
+            <h2 id="framework-heading">جرّب المكتبة مع إطار عملك</h2>
+            <p>
+              <a
+                href="https://github.com/fawaz-alesayi/arabic-ink/blob/main/docs/frameworks.md"
+                >اطّلع على الكود الخاص بإطار عملك ↖</a
+              >
+            </p>
+          </div>
+          <button class="primary" id="play-all" type="button">
+            أعد عرض الأمثلة الأربعة
+          </button>
+        </div>
+        <div class="framework-grid" id="frameworks"></div>
+      </section>
+      <section aria-labelledby="recipes-heading" class="recipes">
+        <div class="section-title">
+          <div>
+            <p class="eyebrow">التحكم في التوقيت</p>
+            <h2 id="recipes-heading">زامن الكتابة مع حركة عناصر الصفحة</h2>
+            <p>
+              اختر مكتبة لتشغيل المثال في أربع ثوانٍ. تتحكم كل مكتبة في قيمة
+              تبدأ من صفر قبل ظهور النص وتصل إلى واحد عند اكتماله. لتشغيل
+              الكتابة وحدها، يكفيك المشغّل المدمج.
+            </p>
+          </div>
+        </div>
+        <div class="recipe-buttons">
+          <button data-recipe="gsap" type="button">شغّل مع GSAP</button
+          ><button data-recipe="motion" type="button">شغّل مع Motion</button
+          ><button data-recipe="anime" type="button">شغّل مع Anime.js</button
+          ><button id="stop-recipe" type="button">إيقاف مؤقت</button>
+        </div>
+        <div class="recipe-surface" id="recipe-surface"></div>
+        <label for="recipe-progress"> موضع العرض </label
+        ><input
+          id="recipe-progress"
+          max="100"
+          min="0"
+          step="0.1"
+          type="range"
+          value="100"
+        /><output aria-live="polite" id="recipe-status">
+          اختر مكتبة لتشغيل المثال.
+        </output>
+        <pre><code id="recipe-code">// تشغيل مباشر من دون مكتبة إضافية
+controller.seek(0);
+controller.play({ duration: 3000 }); // المدة بالمللي ثانية
+
+// عند استخدام GSAP، حدد المدة بالثواني
+import { gsapInk } from 'arabic-ink/recipes/gsap';
+const { animation, dispose } = gsapInk(controller, { duration: 3 });
+// استدعِ dispose قبل إزالة المكوّن</code></pre>
+      </section>
+      <section class="quickstart">
+        <h2>جرّب نصّك الآن</h2>
+        <p>
+          <a href="/ar/#start">جهّز عبارتك الأولى ←</a>  
+          <a
+            href="https://github.com/fawaz-alesayi/arabic-ink/blob/main/docs/recipes.md"
+            >أمثلة على ضبط التوقيت ↖</a
+          >
+        </p>
+      </section>
+    </main>
+    <footer>
+      <a class="wordmark" href="/ar/">Arabic Ink</a>
+      <p>كود المكتبة متاح برخصة MIT. ولكل خط رخصته الخاصة.</p>
+      <a href="https://accelerate.sa/"> من Accelerate ↖ </a>
+    </footer>
+    <script src="/src/integrations.ts" type="module"></script>
+  </body>
+</html>

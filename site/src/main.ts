@@ -1,3 +1,4 @@
+import { arabic, t, syncLanguage } from "./language";
 import "./style.css";
 import "./demo";
 import {
@@ -111,13 +112,17 @@ function showFrame(p: number) {
   const stroke = debug?.strokes[current];
   const description =
     stroke?.kind === "mark"
-      ? "Dot or mark"
+      ? t("Dot or mark", "نقطة أو علامة")
       : (stroke?.clusters?.length ?? 0) > 1
-        ? "Joined letters"
-        : "Letter stroke";
+        ? t("Joined letters", "حروف متصلة")
+        : t("Letter stroke", "جسم الحرف");
   el("stroke-info").textContent = stroke
-    ? `Stroke ${current + 1} of ${debug!.strokes.length} · ${description}${stroke.cyclic ? " · Loop" : ""}`
-    : `0 of ${debug?.strokes.length ?? 0} strokes`;
+    ? arabic
+      ? `الحركة ${current + 1} من ${debug!.strokes.length} · ${description}${stroke.cyclic ? " · حلقة" : ""}`
+      : `Stroke ${current + 1} of ${debug!.strokes.length} · ${description}${stroke.cyclic ? " · Loop" : ""}`
+    : arabic
+      ? "بداية الكتابة"
+      : `0 of ${debug?.strokes.length ?? 0} strokes`;
   const point = stroke && penPoint(stroke, p);
   pen.style.display =
     point && stroke && p <= stroke.end && penInput.checked && p > 0 && p < 1
@@ -131,7 +136,7 @@ function showFrame(p: number) {
 }
 function seek(p: number) {
   controller?.seek(p);
-  el("play").textContent = "Play";
+  el("play").textContent = t("Play", "شغّل");
   showFrame(p);
 }
 function play(restart = false) {
@@ -143,10 +148,12 @@ function play(restart = false) {
       Number(el<HTMLSelectElement>("speed").value),
     onUpdate: showFrame,
     onComplete: () => {
-      el("play").textContent = "Play";
+      el("play").textContent = t("Play", "شغّل");
     },
   });
-  el("play").textContent = controller.playing ? "Pause" : "Play";
+  el("play").textContent = controller.playing
+    ? t("Pause", "إيقاف مؤقت")
+    : t("Play", "شغّل");
 }
 function resize() {
   if (!asset || !controller) return;
@@ -208,26 +215,45 @@ function diagnostics() {
     target.append(node);
   };
   p(
-    `Ink covered: ${(debug.coverage * 100).toFixed(3)}%. ${asset.program.strokes} estimated strokes. Compiled at ${asset.program.resolution} pixels/em, ${asset.program.width} × ${asset.program.height} pixels. Renderer: ${scene.backend}.`,
+    arabic
+      ? `تغطية الحبر: ${(debug.coverage * 100).toFixed(3)}٪. عدد حركات القلم: ${asset.program.strokes}. الدقة: ${asset.program.resolution} بكسل لكل وحدة خط. الأبعاد: ${asset.program.width} × ${asset.program.height} بكسل. طريقة العرض: ${scene.backend}.`
+      : `Ink covered: ${(debug.coverage * 100).toFixed(3)}%. ${asset.program.strokes} estimated strokes. Compiled at ${asset.program.resolution} pixels/em, ${asset.program.width} × ${asset.program.height} pixels. Renderer: ${scene.backend}.`,
   );
   p(
-    "Coverage counts the ink that was assigned to a stroke. A full score doesn’t guarantee natural pen movement.",
+    t(
+      "Coverage counts the ink that was assigned to a stroke. A full score doesn’t guarantee natural pen movement.",
+      "نسبة التغطية تبيّن مقدار ما ترسمه المسارات من الشكل الأصلي، ولا تعني أن حركة القلم طبيعية.",
+    ),
   );
+  const issues: Record<string, string> = {
+    "missing-glyph": "حرف غير متوفر في الخط",
+    "empty-outline": "حرف بلا رسم",
+    "unassigned-ink": "جزء من الحرف لا يتبع مسارًا",
+    "complex-topology": "مسارات متداخلة",
+    "color-flattened": "عرض الخط الملوّن بلون واحد",
+  };
   const grouped = new Map<string, number>();
   for (const d of asset.program.diagnostics)
     grouped.set(d.code, (grouped.get(d.code) ?? 0) + 1);
   if (!grouped.size)
     p(
-      "The compiler found no missing characters or other issues in this sample.",
+      t(
+        "The compiler found no missing characters or other issues in this sample.",
+        "لم نرصد أي حروف ناقصة أو مشكلات أخرى في هذا النص.",
+      ),
     );
   else
     for (const [code, count] of grouped)
       p(
-        `${code} × ${count}: ${asset.program.diagnostics.find((d) => d.code === code)!.message}`,
+        arabic
+          ? `${issues[code] ?? code}: ${count}`
+          : `${code} × ${count}: ${asset.program.diagnostics.find((d) => d.code === code)!.message}`,
       );
   el("diagnostic-count").textContent = grouped.size
-    ? `${asset.program.diagnostics.length} notes`
-    : "No warnings";
+    ? arabic
+      ? `عدد الملاحظات: ${asset.program.diagnostics.length}`
+      : `${asset.program.diagnostics.length} notes`
+    : t("No warnings", "لا تنبيهات");
 }
 function renderFonts() {
   const query = el<HTMLInputElement>("font-search").value.toLowerCase(),
@@ -251,7 +277,14 @@ function renderFonts() {
     preview.src = `/catalog/${font.id}/joins.svg`;
     button.append(preview);
     const meta = document.createElement("span");
-    meta.textContent = `${font.category.replaceAll("_", " ").toLowerCase()}${font.color ? " · color base" : ""}`;
+    const categories: Record<string, string> = {
+      SANS_SERIF: "بلا زوائد",
+      SERIF: "بزوائد",
+      HANDWRITING: "خط يد",
+      DISPLAY: "للعناوين",
+      MONOSPACE: "ثابت العرض",
+    };
+    meta.textContent = `${arabic ? (categories[font.category] ?? "خط عربي") : font.category.replaceAll("_", " ").toLowerCase()}${font.color ? t(" · color base", " · بلون واحد") : ""}`;
     button.append(meta);
     button.addEventListener("click", () => selectFont(font));
     list.append(button);
@@ -268,7 +301,7 @@ function renderFonts() {
   if (!filtered.length) {
     const p = document.createElement("p");
     p.className = "small muted";
-    p.textContent = "No matching family.";
+    p.textContent = t("No matching family.", "لم نجد خطًا بهذا الاسم.");
     list.append(p);
   }
 }
@@ -277,13 +310,14 @@ async function selectFont(font: CatalogFont) {
   renderFonts();
   el("font-name").textContent = font.family;
   el("font-meta").textContent =
-    `${font.designers.join(", ")} · ${font.color ? "Single-color base outline" : "Default style"}`;
+    `${font.designers.join(", ")} · ${font.color ? t("Single-color base outline", "بلون واحد") : t("Default style", "النمط الافتراضي")}`;
   el<HTMLAnchorElement>("font-source").href = font.source;
   el<HTMLAnchorElement>("report-link").href = `/catalog/${font.id}/report.json`;
   el<HTMLAnchorElement>("license-link").href = `/licenses/${font.id}.txt`;
   const url = new URL(location.href);
   url.searchParams.set("font", font.id);
   history.replaceState(null, "", url);
+  syncLanguage();
   await loadSample();
 }
 async function loadSample() {
@@ -296,13 +330,17 @@ async function loadSample() {
       : sampleInput.value;
   const url = new URL(location.href);
   url.searchParams.set("sample", sampleInput.value);
+  if (sampleInput.value === "forms")
+    url.searchParams.set("page", pageInput.value);
+  else url.searchParams.delete("page");
   history.replaceState(null, "", url);
+  syncLanguage();
   const base = `/catalog/${selected.id}/${id}`,
     previous = controller?.progress ?? 0.45;
   controller?.pause();
   stage.hidden = true;
-  el("play").textContent = "Play";
-  setStatus("Loading sample…");
+  el("play").textContent = t("Play", "شغّل");
+  setStatus(t("Loading sample…", "نحمّل النص…"));
   document
     .querySelectorAll<
       HTMLButtonElement | HTMLInputElement
@@ -349,13 +387,22 @@ async function loadSample() {
     ).length;
     setStatus(
       missing
-        ? `${missing} missing characters. See font details.`
-        : "Drag the slider to move through the strokes.",
+        ? arabic
+          ? `عدد الحروف الناقصة: ${missing}. راجع تفاصيل الخط.`
+          : `${missing} missing characters. See font details.`
+        : t(
+            "Drag the slider to move through the strokes.",
+            "حرّك المؤشر لتتبّع القلم.",
+          ),
     );
   } catch (error) {
     if (turn !== generation || request.signal.aborted) return;
     setStatus(
-      error instanceof Error ? error.message : "Could not load this sample",
+      arabic
+        ? "تعذّر تحميل النص. حاول مرة أخرى."
+        : error instanceof Error
+          ? error.message
+          : "Could not load this sample",
       true,
     );
   }
@@ -397,7 +444,7 @@ el("replay").addEventListener("click", () => play(true));
 el("play").addEventListener("click", () => {
   if (controller?.playing) {
     controller.pause();
-    el("play").textContent = "Play";
+    el("play").textContent = t("Play", "شغّل");
   } else play();
 });
 el("speed").addEventListener("change", () => {
@@ -430,7 +477,7 @@ new ResizeObserver(resize).observe(viewport);
 el("run-benchmark").addEventListener("click", async () => {
   if (!asset) return;
   controller?.pause();
-  el("play").textContent = "Play";
+  el("play").textContent = t("Play", "شغّل");
   benchmarkRequest?.abort();
   benchmarkRequest = new AbortController();
   const button = el<HTMLButtonElement>("run-benchmark"),
@@ -449,16 +496,23 @@ el("run-benchmark").addEventListener("click", async () => {
           const next = Math.ceil(left);
           if (next !== remaining) {
             remaining = next;
-            output.textContent = `Running… ${next} seconds remaining`;
+            output.textContent = arabic
+              ? `الاختبار جارٍ. الوقت المتبقي بالثواني: ${next}`
+              : `Running… ${next} seconds remaining`;
           }
         },
       },
     );
-    output.textContent = `${result.instances.toLocaleString()} instances · ${result.backend} · median ${result.medianFrameMs} ms · p95 ${result.p95FrameMs} ms · ${result.drawCalls} draw call(s) · ${result.framesOver50ms} frames over 50 ms`;
+    output.textContent = arabic
+      ? `عدد النسخ: ${result.instances} · ${result.backend} · الزمن الوسيط للإطار: ${result.medianFrameMs} مللي ثانية · زمن 95٪ من الإطارات لم يتجاوز ${result.p95FrameMs} مللي ثانية · أوامر الرسم: ${result.drawCalls} · إطارات تجاوزت 50 مللي ثانية: ${result.framesOver50ms}`
+      : `${result.instances.toLocaleString()} instances · ${result.backend} · median ${result.medianFrameMs} ms · p95 ${result.p95FrameMs} ms · ${result.drawCalls} draw call(s) · ${result.framesOver50ms} frames over 50 ms`;
     output.dataset.result = JSON.stringify(result);
   } catch (error) {
-    output.textContent =
-      error instanceof Error ? error.message : "Benchmark failed";
+    output.textContent = arabic
+      ? "تعذّر إكمال الاختبار. حاول مرة أخرى."
+      : error instanceof Error
+        ? error.message
+        : "Benchmark failed";
   } finally {
     button.disabled = false;
   }
@@ -479,10 +533,14 @@ try {
   el("glyphs-stat").textContent = catalog.fonts
     .reduce((n, f) => n + f.summary.glyphChecks, 0)
     .toLocaleString();
-  el("catalog-date").textContent =
-    `Google Fonts snapshot · ${new Date(catalog.fetchedAt).toISOString().slice(0, 10)}. ${catalog.fonts.reduce((n, f) => n + f.files.length, 0)} font files.`;
+  el("catalog-date").textContent = arabic
+    ? `خطوط Google Fonts بتاريخ ${catalog.fetchedAt.slice(0, 10)}. عدد الملفات: ${catalog.fonts.reduce((n, f) => n + f.files.length, 0)}.`
+    : `Google Fonts snapshot · ${new Date(catalog.fetchedAt).toISOString().slice(0, 10)}. ${catalog.fonts.reduce((n, f) => n + f.files.length, 0)} font files.`;
   const params = new URLSearchParams(location.search);
   const requested = params.get("font");
+  const page = params.get("page");
+  if (page && [...pageInput.options].some((o) => o.value === page))
+    pageInput.value = page;
   const sample =
     params.get("sample") ??
     (matchMedia("(max-width: 760px)").matches ? "joins" : "specimen");
@@ -496,7 +554,11 @@ try {
   );
 } catch (error) {
   setStatus(
-    error instanceof Error ? error.message : "Could not initialize the catalog",
+    arabic
+      ? "تعذّر تحميل الخطوط. أعد تحميل الصفحة."
+      : error instanceof Error
+        ? error.message
+        : "Could not initialize the catalog",
     true,
   );
 }

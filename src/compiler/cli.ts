@@ -6,7 +6,7 @@ import { compileText, type CompileOptions } from "./index";
 const args = process.argv.slice(2);
 if (args.includes("--help") || !args.length) {
   console.log(
-    'arabic-ink --font font.ttf --text "نكتب بالعربية" --out public/hello [--resolution 256] [--axis wght=500] [--motion cursive|glyph] [--mark-timing stroke|part|word] [--debug]\nUse --text-file for multiline UTF-8 text. --out is a filename prefix, not a directory.',
+    'arabic-ink --font font.ttf --text "نكتب بالعربية" --out public/hello [--resolution 256] [--axis wght=500] [--motion cursive|glyph] [--pen-style flowing|lifted] [--mark-timing stroke|part|word] [--debug]\nUse --text-file for multiline UTF-8 text. --out is a filename prefix, not a directory.',
   );
 } else {
   try {
@@ -19,6 +19,7 @@ if (args.includes("--help") || !args.length) {
       "--axis",
       "--debug",
       "--motion",
+      "--pen-style",
       "--mark-timing",
     ]);
     const values = new Map<string, string[]>();
@@ -56,6 +57,13 @@ if (args.includes("--help") || !args.length) {
       motion: (get("--motion") ?? "cursive") as NonNullable<
         CompileOptions["motion"]
       >,
+      ...(get("--pen-style")
+        ? {
+            penStyle: get("--pen-style") as NonNullable<
+              CompileOptions["penStyle"]
+            >,
+          }
+        : {}),
       ...(get("--mark-timing")
         ? {
             markTiming: get("--mark-timing") as NonNullable<

@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import type { Font } from "harfbuzzjs";
-import { arrivalField, planTrails, type Trail } from "./topology";
+import { arrivalField, planTrails, type Trail, type Routing } from "./topology";
 export type GlyphAnalysis = {
   id: number;
   path: string;
@@ -59,10 +59,11 @@ export function analyzeMask(
   height: number,
   em?: number,
   initial?: (p: number) => boolean,
+  routing?: Routing,
 ) {
   const mask = Uint8Array.from(alpha, (a) => (a > 100 ? 1 : 0)),
     fieldMask = Uint8Array.from(alpha, (a) => (a ? 1 : 0));
-  const trails = planTrails(mask, width, height, em, initial),
+  const trails = planTrails(mask, width, height, em, initial, routing),
     field = arrivalField(fieldMask, width, height, trails),
     warnings: string[] = [];
   // Anti-aliased edge pixels can form isolated islands below the skeleton threshold.

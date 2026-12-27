@@ -1,3 +1,4 @@
+import type { PenStyle } from "./topology";
 import { createHash } from "node:crypto";
 import { motionLayers, sequence } from "./cursive";
 import sharp from "sharp";
@@ -5,6 +6,7 @@ import type { InkProgram, InkDebug, InkDiagnostic, InkStroke } from "../types";
 import { openFont } from "./font";
 import { shapeText, type ShapeOptions } from "./shaping";
 import { analyzeGlyph, type GlyphAnalysis } from "./glyph";
+export type { PenStyle } from "./topology";
 export { decodeFont, openFont } from "./font";
 export { shapeText } from "./shaping";
 export {
@@ -32,6 +34,8 @@ export interface CompileOptions extends ShapeOptions {
   penLift?: number;
   /** Plan across cursive joins (default) or reproduce v1 glyph-local motion. */
   motion?: "glyph" | "cursive";
+  /** Continue into tall strokes or lift before starting them from above. */
+  penStyle?: PenStyle;
   /** Release marks after their first supporting stroke, joined part (default), or word. */
   markTiming?: "stroke" | "part" | "word";
 }
@@ -97,6 +101,12 @@ export async function createCompiler(
         options.motion !== "cursive"
       )
         throw Error("Invalid motion");
+      const style = options.penStyle ?? "flowing";
+      if (
+        (style !== "flowing" && style !== "lifted") ||
+        (legacy && options.penStyle !== undefined)
+      )
+        throw Error("Invalid penStyle for motion");
       const policy = options.markTiming ?? (legacy ? "word" : "part");
       if (
         !["stroke", "part", "word"].includes(policy) ||
@@ -208,6 +218,7 @@ export async function createCompiler(
         resolution,
         new Set(shaped.glyphs.filter((g) => !g.id).map((g) => g.cluster)),
         legacy,
+        style,
       );
       const plans = sequence(layers, policy, resolution, legacy, text);
       let travel = 0;

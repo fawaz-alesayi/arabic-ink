@@ -53,7 +53,7 @@ import * as motion from 'arabic-ink/recipes/motion';
 import * as anime from 'arabic-ink/recipes/anime';
 import { readFile } from 'node:fs/promises';
 const font = await readFile(${JSON.stringify(resolve("tests/fixtures/fonts/Amiri-Regular.ttf"))});
-const result = await compiler.compileText(font, 'أثر القلم', { resolution: 128 });
+const result = await compiler.compileText(font, 'سلام', { resolution: 128, penStyle: 'lifted' });
 const program: core.InkProgram = result.program;
 if (!program.strokes || !result.png.length) throw new Error('Compiler did not emit ink');
 for (const value of [core.createInkScene, compiler.compileText, react.ArabicInk, solid.createArabicInk, svelte.arabicInk, vue.ArabicInk, gsap.gsapInk, motion.motionInk, anime.animeInk]) if (!value) throw new Error('Missing package export');
@@ -88,6 +88,8 @@ console.log('Fresh package: all entry points and compiler passed');
       "bunx",
       "--no-install",
       "arabic-ink",
+      "--pen-style",
+      "lifted",
       "--mark-timing",
       "stroke",
       "--font",

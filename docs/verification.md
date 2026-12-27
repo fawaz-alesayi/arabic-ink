@@ -1,5 +1,13 @@
 # Verification record
 
+## 0.3.0 · December 28, 2026
+
+The lam–alif regression tests exercise لا and سلام at 128, 160, 256 and 320 px/em in Amiri, IBM Plex Sans Arabic and Reem Kufi. They check stroke direction, the extra lift before the lām and identical final alpha between the two styles. Additional cases cover combining marks, explicit breaks, kāf and invalid options. [ADAB observations, measurements and limits](motion.md) are separate from these geometry tests.
+
+All 798 specimens across 57 font families reported complete ink assignment. At 160 px/em, 43 of 57 families produced different PNG timing fields for the two styles of سلام. Identical motion in the remaining families is possible when the outline does not give the planner a suitable branch. Coverage measures assigned pixels, not stroke correctness.
+
+The isolated Chromium suite passed, including reduced motion, WebGL2 and Canvas2D. The inspector ran through all 57 families. We checked both languages on the home and integrations pages at widths of 320, 390, 540, 768, 1024 and 1440 CSS pixels, including switching languages with a selected font, sample and letter-forms page. These are browser viewport tests, not physical device measurements.
+
 ## 0.2.1 · December 27, 2026
 
 [ADAB benchmark, splits and limitations](motion.md). The release checks cover the compiler, cross-glyph motion on three licensed fonts at three resolutions, branch returns, retraces, boundaries, unchanged final alpha, mark timing, legacy asset loading, package installation and isolated Chromium playback. The inspector adds three motion comparisons for each of the 57 families (570 specimens total). The package is distributed via GitHub Releases only. Historical device and performance numbers below are not measurements of this version.

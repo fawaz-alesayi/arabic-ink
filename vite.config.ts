@@ -63,6 +63,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve("site/index.html"),
+        arabic: resolve("site/ar/index.html"),
+        arabicExamples: resolve("site/ar/integrations.html"),
         integrations: resolve("site/integrations.html"),
       },
     },

@@ -33,6 +33,10 @@ const assets: {
   diagnostics: unknown[];
 }[] = [];
 const specimens = [
+  { id: "lam", text: "سلام" },
+  { id: "lam-lifted", text: "سلام" },
+  { id: "lam-isolated", text: "لا" },
+  { id: "joins-lifted", text: "نكتب" },
   ...["joins", "joins-early", "joins-glyph"].map((id) => ({
     id,
     text: "نكتب",
@@ -49,6 +53,7 @@ for (const sample of specimens) {
   const r = await compiler.compile(sample.text, {
     texture: `${sample.id}.png`,
     allowMissingGlyphs: true,
+    ...(sample.id.endsWith("-lifted") ? { penStyle: "lifted" as const } : {}),
     motion: sample.id === "joins-glyph" ? "glyph" : "cursive",
     markTiming:
       sample.id === "joins-early"

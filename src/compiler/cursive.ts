@@ -1,3 +1,4 @@
+import type { PenStyle } from "./topology";
 import sharp from "sharp";
 import { analyzeMask, type GlyphAnalysis } from "./glyph";
 import type { PositionedGlyph } from "./shaping";
@@ -51,6 +52,8 @@ async function combine(
   part: number,
   scale: number,
   em: number,
+  style: PenStyle,
+  lam: number | undefined,
 ): Promise<Layer> {
   const layers = group.map((i) => single(i, part, scale));
   const ox = Math.floor(Math.min(...layers.map((l) => l.ox))),
@@ -99,6 +102,13 @@ async function combine(
       height,
       em,
       (p) => !!opacity[p] && group[source[p]!]!.g.cluster === first,
+      lam === undefined
+        ? { style }
+        : {
+            style,
+            standalone: lam === part,
+            inPair: (p) => !!opacity[p] && group[source[p]!]!.g.cluster >= lam,
+          },
     ),
   };
   const sources = a.trails.map((t) => {
@@ -118,9 +128,15 @@ export async function motionLayers(
   em: number,
   missing: Set<number>,
   legacy: boolean,
+  style: PenStyle,
 ) {
   if (legacy) return instances.map((i) => single(i, i.g.cluster, scale));
   const parts = partStarts(text, missing);
+  const pairs = new Map<number, number>();
+  for (const m of text.matchAll(/ل\p{M}*[اأإآٱ]/gu)) {
+    const start = parts[m.index]!;
+    if (parts[m.index + m[0].length - 1] === start) pairs.set(start, m.index);
+  }
   const layers: Layer[] = [],
     groups = new Map<number, Instance[]>();
   for (const item of instances) {
@@ -133,8 +149,9 @@ export async function motionLayers(
     groups.get(part)!.push(item);
   }
   for (const [part, group] of groups) {
-    if (group.length > 1 && dual.test(text[part]!))
-      layers.push(await combine(group, part, scale, em));
+    const lam = pairs.get(part);
+    if ((group.length > 1 || lam !== undefined) && dual.test(text[part]!))
+      layers.push(await combine(group, part, scale, em, style, lam));
     else for (const item of group) layers.push(single(item, part, scale));
   }
   return layers;

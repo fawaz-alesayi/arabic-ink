@@ -1,8 +1,10 @@
 # Arabic Ink
 
+[العربية](README.ar.md)
+
 Animate Arabic text on the web using your own font. Arabic Ink draws from right to left, follows joins across letters, and lets you choose when the dots appear.
 
-[Try 57 fonts](https://ink.accelerate.sa/#inspector) · [See framework examples](https://ink.accelerate.sa/integrations.html) · [Download v0.2.1](https://github.com/fawaz-alesayi/arabic-ink/releases/tag/v0.2.1)
+[Try 57 fonts](https://ink.accelerate.sa/#inspector) · [See framework examples](https://ink.accelerate.sa/integrations.html) · [Download v0.3.0](https://github.com/fawaz-alesayi/arabic-ink/releases/tag/v0.3.0)
 
 ## When to use it
 
@@ -21,7 +23,7 @@ This example uses Bun 1.4 or newer and a browser project with a bundler such as 
 Replace `./font.ttf` with a font that covers the text.
 
 ```sh
-bun add https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.2.1/arabic-ink-0.2.1.tgz
+bun add https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.3.0/arabic-ink-0.3.0.tgz
 bunx arabic-ink --font ./font.ttf \
   --text "نكتب بالعربية" --out ./public/hello
 ```
@@ -52,9 +54,18 @@ To build timeline controls, use `view.controller.pause()`, `view.controller.seek
 
 `mountInk()` manages the host’s children while mounted. If your framework owns the markup, use a [framework adapter](#frameworks-and-animation-engines) or `bindInk(canvas, fallback, asset, options)`.
 
-## Choose when to add dots
+## Choose how the pen moves
 
-[Step through نكتب in Amiri](https://ink.accelerate.sa/?font=amiri&sample=joins#inspector). The first stroke carries ن into the upper arm of ك. The pen lifts and returns to the fork, then continues through ت and ب. The connected word takes more than one stroke.
+Compare **سلام** in Amiri: [continue into the lām](https://ink.accelerate.sa/?font=amiri&sample=lam#inspector) or [lift before it](https://ink.accelerate.sa/?font=amiri&sample=lam-lifted#inspector). In both versions the alif starts from above. Try [لا on its own](https://ink.accelerate.sa/?font=amiri&sample=lam-isolated#inspector) too.
+
+- `--pen-style flowing` (default) follows the join up the lām and retraces it to finish the bowl.
+- `--pen-style lifted` lifts at the junction and starts the lām from above. It also changes how the pen enters some long branches, such as the arm of ك in [نكتب](https://ink.accelerate.sa/?font=amiri&sample=joins-lifted#inspector).
+
+The styles can look identical if the font has no clear fork. Choose the style and dot timing independently when compiling. To offer a switch during playback, compile two versions with different output names and load the one you want. The player and file format haven’t changed.
+
+### Choose when to add dots
+
+[Step through نكتب in Amiri with the default style](https://ink.accelerate.sa/?font=amiri&sample=joins#inspector). The first stroke carries ن into the upper arm of ك. The pen lifts and returns to the fork, then continues through ت and ب. The connected word takes more than one stroke.
 
 | CLI flag                       | When the pen adds marks                                      |
 | ------------------------------ | ------------------------------------------------------------ |
@@ -62,9 +73,9 @@ To build timeline controls, use `view.controller.pause()`, `view.controller.seek
 | `--mark-timing stroke`         | After the first stroke that touches the corresponding letter |
 | `--mark-timing word`           | After the body of the whole word                             |
 
-[Watch the three-way comparison](https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.2.1/arabic-ink-motion.mp4) or [read how we used ADAB recordings to calibrate timing](docs/motion.md). These choices describe different writing habits, not a single correct order.
+[Watch both styles alongside 0.2.1](https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.3.0/arabic-ink-0.3.0.mp4) or [read how we used ADAB recordings to calibrate timing](docs/motion.md). These choices describe different writing habits, not a single correct order.
 
-The default `--motion cursive` plans across glyph boundaries. Use `--motion glyph` to reproduce the 0.1 behavior. The 0.2 player reads both formats; upgrade the player before serving new `cursive-v2` files.
+The default `--motion cursive` plans across glyph boundaries. Use `--motion glyph` to reproduce the 0.1 behavior. Omit `--pen-style` in glyph mode. Players from 0.2 onward read both formats.
 
 ## Compile from TypeScript
 
@@ -81,6 +92,7 @@ const result = await compileText(bytes, "نكتب بالعربية", {
   resolution: 256,
   texture: "hello.png",
   motion: "cursive",
+  penStyle: "lifted",
   markTiming: "part",
   axes: { wght: 500 }, // omit for a non-variable font
   language: "ar",

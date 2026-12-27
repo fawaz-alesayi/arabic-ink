@@ -1,3 +1,4 @@
+import { t } from "./language";
 import { loadInk, mountInk } from "arabic-ink";
 
 async function startDemo() {
@@ -21,20 +22,23 @@ async function startDemo() {
         manual && matchMedia("(prefers-reduced-motion: reduce)").matches,
       onUpdate: update,
       onComplete: () => {
-        play.textContent = "Replay";
+        play.textContent = t("Replay", "أعد العرض");
       },
     });
-    play.textContent = controller.playing ? "Pause" : "Replay";
+    play.textContent = controller.playing
+      ? t("Pause", "إيقاف مؤقت")
+      : t("Replay", "أعد العرض");
   };
   play.addEventListener("click", () => {
     if (!controller.playing) return resume(true);
     controller.pause();
-    play.textContent = "Play";
+    play.textContent = t("Play", "شغّل");
   });
   time.addEventListener("input", () => {
     controller.seek(time.valueAsNumber / 1000);
     update(controller.progress);
-    play.textContent = controller.progress === 1 ? "Replay" : "Play";
+    play.textContent =
+      controller.progress === 1 ? t("Replay", "أعد العرض") : t("Play", "شغّل");
   });
   play.parentElement!.hidden = false;
   if (!location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -54,21 +58,21 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(
   const label = button
     .parentElement!.firstChild!.textContent!.trim()
     .replace(/^\d+\. /, "");
-  button.setAttribute("aria-label", "Copy code: " + label);
+  button.setAttribute("aria-label", t("Copy code: ", "انسخ الكود: ") + label);
   button.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(source.textContent!);
-      button.textContent = "Copied";
+      button.textContent = t("Copied", "نُسخ");
     } catch {
       const range = document.createRange();
       range.selectNodeContents(source);
       const selection = window.getSelection();
       selection?.removeAllRanges();
       selection?.addRange(range);
-      button.textContent = "Selected";
+      button.textContent = t("Selected", "حدّدنا النص");
     }
     setTimeout(() => {
-      button.textContent = "Copy";
+      button.textContent = t("Copy", "انسخ");
     }, 2000);
   });
 }

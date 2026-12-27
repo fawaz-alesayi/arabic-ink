@@ -10,6 +10,8 @@
     />
     <meta name="theme-color" content="#f7f5ed" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang="ar" href="https://ink.accelerate.sa/ar/" />
+    <link rel="alternate" hreflang="en" href="https://ink.accelerate.sa/" />
   </head>
   <body>
     <a class="skip-link" href="#inspector">Skip to inspector</a>
@@ -17,12 +19,13 @@
       <a class="wordmark" href="/" aria-label="Arabic Ink home"
         ><svg viewBox="0 0 32 32" aria-hidden="true">
           <path d="M25 10c-2-5-10-5-12 1s7 8 10 2c2 10-9 15-17 11" /></svg
-        >Arabic Ink<span class="version">0.2.1</span></a
+        >Arabic Ink<span class="version">0.3.0</span></a
       >
       <nav aria-label="Main">
         <a href="#inspector">Fonts</a><a href="#start">Setup</a
         ><a href="/integrations.html">Examples</a
         ><a href="https://github.com/fawaz-alesayi/arabic-ink">GitHub ↗</a>
+        <a class="language" href="/ar/" hreflang="ar" lang="ar">العربية</a>
       </nav>
     </header>
     <main>
@@ -71,7 +74,7 @@
           <h2 id="preview-title">Preview a font</h2>
           <p>
             Pick a font and press Replay. Drag the slider to see where the pen
-            lifts, or switch samples to compare when the dots appear.
+            lifts, or compare the two ways of writing <bdi lang="ar">سلام</bdi>.
           </p>
         </div>
         <div
@@ -113,8 +116,18 @@
               <label
                 >Sample<select id="sample">
                   <option value="specimen">Arabic sentences</option>
+                  <optgroup label="Lam and alif">
+                    <option value="lam">سلام · Continue into the lam</option>
+                    <option value="lam-lifted">
+                      سلام · Lift before the lam
+                    </option>
+                    <option value="lam-isolated">لا · On its own</option>
+                  </optgroup>
                   <optgroup label="Compare the same word">
                     <option value="joins">نكتب · Joined strokes</option>
+                    <option value="joins-lifted">
+                      نكتب · Lift before the arm
+                    </option>
                     <option value="joins-early">نكتب · Earlier dots</option>
                     <option value="joins-glyph">نكتب · Letter by letter</option>
                   </optgroup>
@@ -241,8 +254,8 @@
             <bdi dir="rtl" lang="ar">نكتب</bdi> with joined strokes. The pen
             draws <bdi dir="rtl" lang="ar">ن</bdi> into the upper arm of
             <bdi dir="rtl" lang="ar">ك</bdi>, lifts, then returns to the fork to
-            finish the word. Choose “Earlier dots” to see the first dot appear
-            before the pen returns to the fork.
+            finish the word. Choose “Earlier dots” to see the first dot before
+            the pen returns to the fork.
           </p>
           <p>
             <strong>How it works.</strong> Fonts store shapes, not pen
@@ -280,7 +293,7 @@
           <p>
             Replace <code>font.ttf</code> with the path to your Arabic font.
           </p>
-          <pre><code id="compile">bun add https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.2.1/arabic-ink-0.2.1.tgz
+          <pre><code id="compile">bun add https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.3.0/arabic-ink-0.3.0.tgz
 bunx arabic-ink --font ./font.ttf \
   --text "نكتب بالعربية" --out ./public/hello</code></pre>
           <h3>
@@ -307,6 +320,16 @@ const view = mountInk(host, asset, { duration: 3000 });</code></pre>
       <section id="how" class="guide">
         <h2>Plan your animation</h2>
         <div>
+          <details>
+            <summary>Can I change how the pen draws a tall stroke?</summary>
+            <p>
+              Yes. In <bdi lang="ar">سلام</bdi>, the default
+              <code>--pen-style flowing</code> carries the pen up the lam and
+              back down. Try <code>--pen-style lifted</code> to lift the pen
+              before drawing the stem from above. The shape of the font
+              determines where this is possible.
+            </p>
+          </details>
           <details open>
             <summary>When should I use Arabic Ink?</summary>
             <p>

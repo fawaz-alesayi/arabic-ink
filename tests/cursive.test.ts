@@ -128,3 +128,62 @@ test("loop entries, unbroken runs, diacritics and distinct mark release boundari
     ).toBe(true);
   }
 });
+
+for (const name of fonts)
+  test(`${name}: لا starts from above; lifting before the lām in سلام preserves the final ink`, async () => {
+    for (const resolution of [128, 160, 256, 320]) {
+      const c = await compiler(name, resolution);
+      const alone = await c.compile("لا");
+      const flow = await c.compile("سلام");
+      const lift = await c.compile("سلام", { penStyle: "lifted" });
+      for (const result of [alone, flow, lift]) {
+        expect(result.debug.coverage).toBe(1);
+        validateProgram(result.program);
+      }
+      expect(alone.debug.strokes).toHaveLength(2);
+      // The final م is a separate part and may itself take several strokes.
+      const a = flow.debug.strokes.filter((s) => s.cluster !== 3),
+        b = lift.debug.strokes.filter((s) => s.cluster !== 3);
+      expect(a).toHaveLength(2);
+      expect(b).toHaveLength(3);
+      const top = (s: (typeof a)[number]) =>
+        Math.min(...s.points.map((p) => p[1]));
+      expect(top(a[0]!)).toBeLessThan(top(b[0]!) - 0.12 * resolution);
+      for (const s of [...alone.debug.strokes, a[1]!, b[1]!, b[2]!]) {
+        const start = s.points[0]![1];
+        expect(start - top(s)).toBeLessThan(0.03 * resolution);
+        expect(s.points.at(-1)![1] - start).toBeGreaterThan(resolution * 0.18);
+      }
+      expect(a[1]!.points).toEqual(b[2]!.points);
+      const alpha = (png: Uint8Array) =>
+        sharp(png).extractChannel(2).raw().toBuffer();
+      expect(await alpha(flow.png)).toEqual(await alpha(lift.png));
+    }
+  });
+
+test("pen style composes with mark timing and respects breaks", async () => {
+  const c = await compiler();
+  const lift = await c.compile("نكتب", {
+    penStyle: "lifted",
+    markTiming: "stroke",
+  });
+  expect(lift.debug.strokes[1]).toMatchObject({ kind: "mark", cluster: 0 });
+  expect(lift.debug.strokes[2]!.points[0]![1]).toBeLessThan(
+    lift.debug.strokes[0]!.points.at(-1)![1] - 32,
+  );
+  for (const text of ["ل\u200cا", "ل ا", "ل\nا"]) {
+    const r = await c.compile(text, { penStyle: "lifted" });
+    expect(r.debug.strokes.every((s) => s.clusters!.length === 1)).toBe(true);
+  }
+  for (const text of ["لَا", "بلا", "لأ", "لإ", "لآ"]) {
+    expect((await c.compile(text, { penStyle: "lifted" })).debug.coverage).toBe(
+      1,
+    );
+  }
+  await expect(
+    c.compile("سلام", { penStyle: "other" as "flowing" }),
+  ).rejects.toThrow("penStyle");
+  await expect(
+    c.compile("لا", { penStyle: "lifted", motion: "glyph" }),
+  ).rejects.toThrow("penStyle");
+});

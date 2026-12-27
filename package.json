@@ -1,6 +1,6 @@
 {
   "name": "arabic-ink",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "repository": "github:fawaz-alesayi/arabic-ink",
   "description": "Arabic handwriting animation from font outlines. Compile once, play anywhere.",
   "type": "module",
@@ -22,6 +22,7 @@
   "files": [
     "dist",
     "README.md",
+    "README.ar.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
     "docs",
@@ -38,7 +39,7 @@
     "check": "bun run build && bun run typecheck && bun test ./tests",
     "test:browser": "bun scripts/browser-tests.ts",
     "prepack": "bun run check",
-    "format": "bun run --bun prettier --write src scripts tests site/src site/examples docs README.md package.json tsconfig*.json vite.config.ts",
+    "format": "bun run --bun prettier --write src scripts tests site/src site/examples docs README.md README.ar.md package.json tsconfig*.json vite.config.ts",
     "catalog:restore": "bun scripts/catalog-restore.ts",
     "test:package": "bun scripts/package-smoke.ts"
   },

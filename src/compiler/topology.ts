@@ -351,6 +351,67 @@ function risingArm(
   }
 }
 
+export type PenStyle = "flowing" | "lifted";
+export interface Routing {
+  style: PenStyle;
+  // Ownership gates the search: a tall tooth in the previous letter
+  // must never stand in for either side of a lam-alif.
+  inPair?: (pixel: number) => boolean;
+  // True if this is the first letter of a joined part.
+  standalone?: boolean;
+}
+
+// Remove only the top-left terminal edge, not the lower bowl or crossover.
+// Reinsert it as a top-down stroke after the body. Require a real fork:
+// a font that deliberately uses a plain U has no reliable split point.
+function lamAlif(
+  edges: Edge[],
+  nodes: number[],
+  w: number,
+  em: number,
+  owns: (p: number) => boolean,
+) {
+  const y = (p: number) => Math.floor(p / w);
+  const bottom = edges.reduce(
+    (m, e) => e.pixels.reduce((v, n) => Math.max(v, y(n)), m),
+    0,
+  );
+  const tips = nodes
+    .filter(
+      (n) => degree(edges, n) === 1 && owns(n) && bottom - y(n) > em * 0.31,
+    )
+    .sort((a, b) => y(a) - y(b));
+  if (tips.length < 2) return;
+  const [alif, lam] = tips.slice(0, 2).sort((a, b) => (a % w) - (b % w));
+  if (
+    alif === undefined ||
+    lam === undefined ||
+    (lam % w) - (alif % w) < em * 0.075 ||
+    Math.abs(y(lam) - y(alif)) > em * 0.27
+  )
+    return;
+  // Pruning can leave degree-two nodes along the downstroke.
+  const path = [alif],
+    chain: Edge[] = [];
+  let fork = alif,
+    length = 0;
+  do {
+    const edge = incident(edges, fork).find((e) => !chain.includes(e));
+    if (!edge) return;
+    chain.push(edge);
+    const next = edge.a === fork ? edge.pixels : [...edge.pixels].reverse();
+    path.push(...next.slice(1));
+    length += edge.length;
+    fork = next.at(-1)!;
+  } while (degree(edges, fork) === 2);
+  if (degree(edges, fork) < 3 || y(fork) - y(alif) < em * 0.18) return;
+  const stem = incident(edges, lam)[0]!;
+  const base = stem.a === lam ? stem.b : stem.a;
+  if (y(base) - y(lam) < em * 0.05) return;
+  for (const e of chain) e.used = true;
+  return { lam, base, stem, length, path };
+}
+
 /** A minimum-ish trail cover with Fleury's bridge rule: close available loops before leaving them.
  * With cursive routing, permit short retraces and lift at long branches. No Hamiltonian constraint or forced cross-ink jumps.
  */
@@ -360,6 +421,7 @@ export function planTrails(
   h: number,
   em?: number,
   initial?: (p: number) => boolean,
+  routing?: Routing,
 ): Trail[] {
   const original = components(mask, w, h),
     s = skeletonize(mask, w, h),
@@ -403,7 +465,25 @@ export function planTrails(
       });
       continue;
     }
-    let resume: number | undefined;
+    const pair =
+      em && routing?.inPair
+        ? lamAlif(edges, nodes, w, em, routing.inPair)
+        : undefined;
+    if (pair && em) {
+      // Don't lift for a corner spur at the bottom of the bowl.
+      for (const e of edges)
+        if (
+          !e.used &&
+          e !== pair.stem &&
+          e.length < em * 0.09 &&
+          ((degree(edges, e.a) === 1 && degree(edges, e.b) > 2) ||
+            (degree(edges, e.b) === 1 && degree(edges, e.a) > 2))
+        )
+          e.used = true;
+    }
+    let resume: number | undefined =
+      pair && routing?.standalone ? pair.lam : undefined;
+
     while (edges.some((e) => !e.used)) {
       const active = nodes.filter((n) => incident(edges, n).length);
       const odd = active.filter((n) => degree(edges, n) % 2 === 1);
@@ -434,6 +514,30 @@ export function planTrails(
       while (true) {
         const choices = incident(edges, current);
         if (!choices.length) break;
+
+        // Enter the lam from the preceding letter, then return over the
+        // stem before finishing the bowl. A deliberate lift starts at the tip.
+        if (
+          pair &&
+          !pair.stem.used &&
+          current === pair.base &&
+          route.length > 1 &&
+          choices.length > 1
+        ) {
+          if (routing?.style === "lifted") {
+            resume = pair.lam;
+            break;
+          }
+          const up =
+            pair.stem.a === current
+              ? pair.stem.pixels
+              : [...pair.stem.pixels].reverse();
+          route.push(...up.slice(1), ...up.slice(0, -1).reverse());
+          length += 2 * pair.stem.length;
+          pair.stem.used = true;
+          prev = up[1];
+          continue;
+        }
         // At a fork on a right-to-left run, visit rising terminal arms
         // before departing to the left. A short tooth is cheap to retrace;
         // a long arm ends the stroke. Neither operation invents a chord.
@@ -458,6 +562,15 @@ export function planTrails(
             })
             .sort((a, b) => a.length - b.length)[0];
           if (arm) {
+            // A separate downstroke may start only at a real endpoint.
+            if (
+              routing?.style === "lifted" &&
+              arm.length > em * 0.38 &&
+              arm.used.length === 1
+            ) {
+              resume = arm.tip;
+              break;
+            }
             const { path } = arm;
             for (const e of arm.used) e.used = true;
             route.push(...path.slice(1));
@@ -526,6 +639,14 @@ export function planTrails(
         cyclic,
       });
     }
+    if (pair)
+      result.push({
+        points: pair.path.map((p) => [p % w, Math.floor(p / w)] as Point),
+        area: ink.length,
+        component,
+        length: pair.length,
+        cyclic: false,
+      });
   }
   return result;
 }
