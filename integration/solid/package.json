@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "ink-solid",
+  "dependencies": {
+    "@solidjs/start": "2.2.6",
+    "solid-js": "1.9.21",
+    "vite": "8.4.6"
+  }
+}

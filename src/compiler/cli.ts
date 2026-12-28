@@ -1,4 +1,4 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve, dirname, basename } from "node:path";
 import { compileText, type CompileOptions } from "./index";

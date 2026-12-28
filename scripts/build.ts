@@ -5,6 +5,7 @@ import {
   writeFile,
   rm,
   chmod,
+  copyFile,
 } from "node:fs/promises";
 import { resolve, dirname, relative } from "node:path";
 import { gzipSync } from "node:zlib";
@@ -62,13 +63,25 @@ async function fixDeclarations(directory: string) {
     }
   }
 }
+// Ship partial Ivy metadata for the consuming Angular application's linker.
+// Keep the shared runtime emitted above rather than bundling a second copy.
+const ngc = Bun.spawn(
+  ["node", "node_modules/.bin/ngc", "-p", "tsconfig.angular.json"],
+  { stdout: "inherit", stderr: "inherit" },
+);
+if (await ngc.exited) throw Error("Angular compilation failed");
+for (const ext of ["js", "d.ts"])
+  await copyFile(
+    `.cache/angular/adapters/angular.${ext}`,
+    `dist/adapters/angular.${ext}`,
+  );
 await fixDeclarations("dist");
 // Bun.Transpiler drops the hashbang. Restore it for executable bin links,
 // including bunx, not just direct "bun path/to/cli.js" invocations.
 const cli = "dist/compiler/cli.js";
 const entry = await readFile(cli, "utf8");
 if (!entry.startsWith("#!"))
-  await writeFile(cli, "#!/usr/bin/env bun\n" + entry);
+  await writeFile(cli, "#!/usr/bin/env node\n" + entry);
 await chmod(cli, 0o755);
 const files = new Map<string, string>();
 async function visit(path: string) {
@@ -85,6 +98,7 @@ for (const dependency of [
   "sharp",
   "bidi-js",
   "wawoff2",
+  "@angular/core",
   "react",
   "solid-js",
   "svelte",

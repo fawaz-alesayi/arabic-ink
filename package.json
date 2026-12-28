@@ -1,7 +1,10 @@
 {
   "name": "arabic-ink",
-  "version": "0.3.0",
-  "repository": "github:fawaz-alesayi/arabic-ink",
+  "version": "0.4.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fawaz-alesayi/arabic-ink.git"
+  },
   "description": "Arabic handwriting animation from font outlines. Compile once, play anywhere.",
   "type": "module",
   "license": "MIT",
@@ -16,7 +19,9 @@
     "react",
     "solid",
     "svelte",
-    "vue"
+    "vue",
+    "angular",
+    "web-components"
   ],
   "sideEffects": false,
   "files": [
@@ -44,6 +49,11 @@
     "test:package": "bun scripts/package-smoke.ts"
   },
   "devDependencies": {
+    "@angular/compiler": "22.3.4",
+    "@angular/compiler-cli": "22.3.4",
+    "@angular/core": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@babel/core": "8",
     "@sveltejs/vite-plugin-svelte": "^7.3.0",
     "@types/bun": "1.4.0",
     "@types/react": "^19.3.0",
@@ -56,6 +66,7 @@
     "prettier": "3.6.2",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
+    "rxjs": "7.8.2",
     "solid-js": "^1.9.15",
     "svelte": "^5.57.0",
     "typescript": "6.0.3",
@@ -113,10 +124,18 @@
       "types": "./dist/recipes/anime.d.ts",
       "import": "./dist/recipes/anime.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./angular": {
+      "types": "./dist/adapters/angular.d.ts",
+      "import": "./dist/adapters/angular.js"
+    },
+    "./element": {
+      "types": "./dist/adapters/element.d.ts",
+      "import": "./dist/adapters/element.js"
+    }
   },
   "engines": {
-    "bun": ">=1.4.0"
+    "node": ">=22.22.3"
   },
   "peerDependencies": {
     "react": "^19.3.0",
@@ -125,7 +144,8 @@
     "vue": "^3.5.42",
     "gsap": "^3.15.0",
     "motion": "^13.2.0",
-    "animejs": "^4.5.0"
+    "animejs": "^4.5.0",
+    "@angular/core": "^22.3.4"
   },
   "peerDependenciesMeta": {
     "react": {
@@ -147,6 +167,9 @@
       "optional": true
     },
     "animejs": {
+      "optional": true
+    },
+    "@angular/core": {
       "optional": true
     }
   }

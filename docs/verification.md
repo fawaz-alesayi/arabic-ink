@@ -1,5 +1,12 @@
 # Verification record
 
+## 0.4.0 · December 28, 2026
+
+- 36 unit and server-rendering tests passed. Fresh installs of the npm tarball with npm and Bun produced identical JSON and PNG files via the installed command on Node 24.21.0 and Bun 1.4.5. Strict NodeNext and Bundler declaration checks passed. The core bundle remained 5,067 bytes gzipped in the existing size harness.
+- The browser suite checked React, Vue, Solid, Svelte, Angular and the Web Component with repeated mount, seek, replacement and teardown. The element also passed URL replacement, error recovery, disconnect and reconnect checks. Both languages of the built examples page passed swap, removal and remount tests with the site's content security policy. All 57 families were exercised and the site build verified 798 specimens.
+- The [application suite](https://github.com/fawaz-alesayi/arabic-ink/tree/v0.4.0/integration) installs the tarball outside the checkout. Next.js 16, Nuxt 4, SvelteKit 3 and SolidStart 2 returned readable Arabic in the initial HTML, then mounted the canvas in an isolated Chromium browser without hydration errors. SolidStart ran in development mode. Angular 22 passed a production CLI build and client render. Astro 7 delivered static fallback text and mounted the element alongside Lit, Preact, Alpine and an HTMX fragment. Qwik was tested with its client DOM renderer, not Qwik City or resumability.
+- These checks do not claim universal framework, browser or version coverage. See the individual fixture manifests for direct dependency versions. The isolated application tests resolve transitive dependencies at test time.
+
 ## 0.3.0 · December 28, 2026
 
 The lam–alif regression tests exercise لا and سلام at 128, 160, 256 and 320 px/em in Amiri, IBM Plex Sans Arabic and Reem Kufi. They check stroke direction, the extra lift before the lām and identical final alpha between the two styles. Additional cases cover combining marks, explicit breaks, kāf and invalid options. [ADAB observations, measurements and limits](motion.md) are separate from these geometry tests.

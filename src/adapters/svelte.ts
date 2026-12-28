@@ -39,3 +39,8 @@ export const arabicInk: Action<HTMLElement, ArabicInkActionOptions> = (
     },
   };
 };
+
+/** Svelte 5 attachment. Changes to the expression recreate the binding. */
+export function attachArabicInk(parameters: ArabicInkActionOptions) {
+  return (host: HTMLElement) => arabicInk(host, parameters)?.destroy;
+}

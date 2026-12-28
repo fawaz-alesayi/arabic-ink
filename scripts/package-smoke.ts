@@ -10,13 +10,12 @@ async function run(args: string[], cwd = root) {
 }
 await run(["bun", "run", "check"]);
 await run([
-  "bun",
-  "pm",
+  "npm",
   "pack",
   "--ignore-scripts",
-  "--destination",
+  "--pack-destination",
   ".cache",
-  "--quiet",
+  "--silent",
 ]);
 const consumer = await mkdtemp(join(tmpdir(), "arabic-ink-consumer-"));
 try {
@@ -30,6 +29,9 @@ try {
       dependencies: {
         "arabic-ink": `file:${tarball}`,
         ...source.peerDependencies,
+        "@angular/compiler": source.devDependencies["@angular/compiler"],
+        "@angular/core": source.devDependencies["@angular/core"],
+        rxjs: source.devDependencies.rxjs,
       },
       devDependencies: {
         "@types/node": "^25.5.0",
@@ -42,6 +44,9 @@ try {
   await writeFile(
     join(consumer, "smoke.ts"),
     `
+import '@angular/compiler';
+import * as angular from 'arabic-ink/angular';
+import { defineArabicInk } from 'arabic-ink/element';
 import * as core from 'arabic-ink';
 import * as compiler from 'arabic-ink/compiler';
 import * as react from 'arabic-ink/react';
@@ -56,7 +61,8 @@ const font = await readFile(${JSON.stringify(resolve("tests/fixtures/fonts/Amiri
 const result = await compiler.compileText(font, 'سلام', { resolution: 128, penStyle: 'lifted' });
 const program: core.InkProgram = result.program;
 if (!program.strokes || !result.png.length) throw new Error('Compiler did not emit ink');
-for (const value of [core.createInkScene, compiler.compileText, react.ArabicInk, solid.createArabicInk, svelte.arabicInk, vue.ArabicInk, gsap.gsapInk, motion.motionInk, anime.animeInk]) if (!value) throw new Error('Missing package export');
+defineArabicInk();
+for (const value of [angular.ArabicInk, svelte.attachArabicInk,core.createInkScene, compiler.compileText, react.ArabicInk, solid.createArabicInk, svelte.arabicInk, vue.ArabicInk, gsap.gsapInk, motion.motionInk, anime.animeInk]) if (!value) throw new Error('Missing package export');
 console.log('Fresh package: all entry points and compiler passed');
 `,
   );
@@ -86,6 +92,7 @@ console.log('Fresh package: all entry points and compiler passed');
   await run(
     [
       "bunx",
+      "--bun",
       "--no-install",
       "arabic-ink",
       "--pen-style",
@@ -108,8 +115,52 @@ console.log('Fresh package: all entry points and compiler passed');
     !(await Bun.file(join(consumer, "public/hello.png")).exists())
   )
     throw new Error("Installed CLI output is missing");
+  const bare = await mkdtemp(join(tmpdir(), "arabic-ink-node-"));
+  try {
+    await Bun.write(
+      join(bare, "package.json"),
+      JSON.stringify({ name: "ink-node-smoke", private: true, type: "module" }),
+    );
+    await run(
+      [
+        "npm",
+        "install",
+        "--no-audit",
+        "--no-fund",
+        "--ignore-scripts",
+        tarball,
+      ],
+      bare,
+    );
+    await run(
+      [
+        "npx",
+        "--no-install",
+        "arabic-ink",
+        "--font",
+        resolve("tests/fixtures/fonts/Amiri-Regular.ttf"),
+        "--text",
+        "نكتب بالعربية",
+        "--mark-timing",
+        "stroke",
+        "--pen-style",
+        "lifted",
+        "--out",
+        "hello",
+      ],
+      bare,
+    );
+    for (const ext of ["json", "png"]) {
+      const a = await Bun.file(join(consumer, "public/hello." + ext)).bytes();
+      const b = await Bun.file(join(bare, "hello." + ext)).bytes();
+      if (!Buffer.from(a).equals(b))
+        throw Error("Node and Bun output differs: " + ext);
+    }
+  } finally {
+    await rm(bare, { recursive: true, force: true });
+  }
   console.log(
-    "Fresh Bun install, strict Bundler/NodeNext declarations, all exports and CLI passed.",
+    "Fresh npm and Bun installs, identical Node and Bun assets, strict Bundler/NodeNext declarations, all exports and CLI passed.",
   );
 } finally {
   await rm(consumer, { recursive: true, force: true });

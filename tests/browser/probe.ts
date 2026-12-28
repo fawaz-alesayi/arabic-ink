@@ -176,6 +176,8 @@ export async function runFrameworkChecks() {
     alternate = await loadInk("/_test/alternate.json");
   const loaders: Record<string, () => Promise<{ mountExample: ExampleMount }>> =
     {
+      angular: () => import("../../site/examples/angular"),
+      element: () => import("../../site/examples/element"),
       react: () => import("../../site/examples/react"),
       solid: () => import("../../site/examples/solid"),
       svelte: () => import("../../site/examples/svelte"),
@@ -197,7 +199,8 @@ export async function runFrameworkChecks() {
         try {
           await until(() => !!controller);
           await frame();
-          let canvas = host.querySelector("canvas");
+          const surface = host.querySelector("arabic-ink")?.shadowRoot ?? host;
+          const canvas = surface.querySelector("canvas");
           assert(canvas && !canvas.hidden, `${framework}: no mounted canvas`);
           assert(
             host.textContent?.includes(asset.program.text),
@@ -246,7 +249,7 @@ export async function runFrameworkChecks() {
           await frame();
         }
         assert(
-          !host.querySelector("canvas"),
+          !host.querySelector("canvas, arabic-ink, arabic-ink-player"),
           `${framework}: unmount left a canvas behind`,
         );
       }
@@ -380,5 +383,56 @@ export async function runContextRestoreCheck() {
   } finally {
     scene.destroy();
     host.remove();
+  }
+}
+
+export async function runElementChecks() {
+  const { defineArabicInk } = await import("arabic-ink/element");
+  defineArabicInk();
+  defineArabicInk();
+  const node = document.createElement("arabic-ink");
+  node.textContent = "بديل";
+  node.setAttribute("src", "/_test/word.json");
+  node.setAttribute("progress", "0.25");
+  const events: string[] = [];
+  for (const event of ["ink-ready", "ink-error"])
+    node.addEventListener(event, () => events.push(event));
+  try {
+    document.body.append(node);
+    node.setAttribute("src", "/_test/alternate.json");
+    await until(() => events.length > 0);
+    assert(events.join() === "ink-ready", "stale load or error");
+    assert(
+      node.controller?.progress === 0.25 &&
+        node.shadowRoot?.textContent?.includes("نكتب بالعربية"),
+      "wrong source or progress",
+    );
+    const old = node.controller;
+    node.setAttribute("progress", "0.6");
+    assert(
+      node.controller === old && Number(old.progress) === 0.6,
+      "seek recreated scene",
+    );
+    node.remove();
+    assert(
+      !node.controller && !node.shadowRoot?.querySelector("canvas"),
+      "disconnect leaked view",
+    );
+    document.body.append(node);
+    await until(() => events.length === 2);
+    node.setAttribute("src", "/_test/word.png");
+    await until(() => events.length === 3);
+    assert(
+      events[2] === "ink-error" &&
+        node.shadowRoot?.querySelector("slot")?.assignedNodes()[0]
+          ?.textContent === "بديل",
+      "load error lost fallback",
+    );
+    node.setAttribute("src", "/_test/word.json");
+    await until(() => events.length === 4);
+    assert(events[3] === "ink-ready", "did not recover");
+    return events;
+  } finally {
+    node.remove();
   }
 }

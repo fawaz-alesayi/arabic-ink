@@ -19,7 +19,7 @@
       <a class="wordmark" href="/" aria-label="Arabic Ink home"
         ><svg viewBox="0 0 32 32" aria-hidden="true">
           <path d="M25 10c-2-5-10-5-12 1s7 8 10 2c2 10-9 15-17 11" /></svg
-        >Arabic Ink<span class="version">0.3.0</span></a
+        >Arabic Ink<span class="version">0.4.0</span></a
       >
       <nav aria-label="Main">
         <a href="#inspector">Fonts</a><a href="#start">Setup</a
@@ -273,16 +273,16 @@
           <p class="eyebrow">Quick start</p>
           <h2>Add it to your site</h2>
           <p>
-            Use Bun to compile your text and font before you deploy. The browser
-            loads two files: a JSON description and a PNG that tells the player
-            when to show each pixel.
+            Use Node.js 22.22.3 or later to prepare your text and font before
+            you deploy. The browser loads two files: a JSON description and a
+            PNG that tells the player when to show each pixel.
           </p>
           <p>
             You don’t need to send the font to the browser. If the wording, font
             or line breaks change, compile the text again.
           </p>
           <a href="/integrations.html" class="text-link"
-            >See React, Vue, Solid and Svelte examples →</a
+            >See five frameworks and a Web Component →</a
           >
         </div>
         <div class="steps">
@@ -293,8 +293,8 @@
           <p>
             Replace <code>font.ttf</code> with the path to your Arabic font.
           </p>
-          <pre><code id="compile">bun add https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.3.0/arabic-ink-0.3.0.tgz
-bunx arabic-ink --font ./font.ttf \
+          <pre><code id="compile">npm install https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.4.0/arabic-ink-0.4.0.tgz
+npx arabic-ink --font ./font.ttf \
   --text "نكتب بالعربية" --out ./public/hello</code></pre>
           <h3>
             2. Keep the text in your HTML

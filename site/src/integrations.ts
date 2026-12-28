@@ -12,7 +12,7 @@ import type { ExampleMount, MountedExample } from "../examples/types";
 import { gsapInk } from "arabic-ink/recipes/gsap";
 import { motionInk } from "arabic-ink/recipes/motion";
 import { animeInk } from "arabic-ink/recipes/anime";
-type Framework = "react" | "solid" | "svelte" | "vue";
+type Framework = "react" | "solid" | "svelte" | "vue" | "angular" | "element";
 const imports: Record<
   Framework,
   () => Promise<{ mountExample: ExampleMount }>
@@ -21,8 +21,12 @@ const imports: Record<
   solid: () => import("../examples/solid"),
   svelte: () => import("../examples/svelte"),
   vue: () => import("../examples/vue"),
+  element: () => import("../examples/element"),
+  angular: () => import("../examples/angular"),
 };
 const labels = {
+  angular: "Angular 22",
+  element: "Web Component",
   react: "React 19",
   solid: "Solid 1.9",
   svelte: "Svelte 5",
@@ -71,25 +75,35 @@ for (const framework of Object.keys(imports) as Framework[]) {
   };
   mount();
   card.querySelector<HTMLElement>("p")!.textContent =
-    framework === "react"
+    framework === "angular"
       ? t(
-          "React Strict Mode mounts the component twice to check cleanup.",
-          "يتحقق React في الوضع الصارم من تحرير الموارد عند إزالة المكوّن.",
+          "The standalone Angular component binds the canvas after rendering.",
+          "يعرض مكوّن Angular النص أولًا، ثم يشغّل الحركة في المتصفح.",
         )
-      : framework === "solid"
+      : framework === "element"
         ? t(
-            "The Solid component updates when its asset changes.",
-            "يحدّث Solid العرض عند تغيير ملف الحركة.",
+            "Use <arabic-ink> in HTML or a framework that supports custom elements.",
+            "استخدم <arabic-ink> في صفحة HTML أو مع أي إطار يدعم عناصر الويب المخصّصة.",
           )
-        : framework === "svelte"
+        : framework === "react"
           ? t(
-              "A Svelte action updates the animation and cleans up on removal.",
-              "يحدّث Svelte الحركة ويحرّر الموارد عند إزالة المكوّن.",
+              "React Strict Mode mounts the component twice to check cleanup.",
+              "يتحقق React في الوضع الصارم من تحرير الموارد عند إزالة المكوّن.",
             )
-          : t(
-              "The Vue component watches for a new asset and updates the canvas.",
-              "يراقب مكوّن Vue ملف الحركة ويحدّث العرض عند تغييره.",
-            );
+          : framework === "solid"
+            ? t(
+                "The Solid component updates when its asset changes.",
+                "يحدّث Solid العرض عند تغيير ملف الحركة.",
+              )
+            : framework === "svelte"
+              ? t(
+                  "A Svelte attachment updates the animation and cleans up on removal.",
+                  "يحدّث Svelte الحركة ويحرّر الموارد عند إزالة المكوّن.",
+                )
+              : t(
+                  "The Vue component watches for a new asset and updates the canvas.",
+                  "يراقب مكوّن Vue ملف الحركة ويحدّث العرض عند تغييره.",
+                );
   slider.addEventListener("input", () =>
     controller?.seek(Number(slider.value) / 100),
   );

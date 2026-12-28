@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      import { h, render } from "@builder.io/qwik";
+      import { defineArabicInk } from "arabic-ink/element";
+      defineArabicInk();
+      await render(
+        document.querySelector("#app"),
+        h(
+          "arabic-ink",
+          { src: "/primary.json", progress: "0.75" },
+          "نكتب بالعربية",
+        ),
+      );
+    </script>
+  </body>
+</html>

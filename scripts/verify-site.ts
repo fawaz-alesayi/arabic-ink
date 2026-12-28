@@ -19,6 +19,12 @@ for (const lang of ["en", "ar"]) {
       (lang === "ar" && !html.includes('dir="rtl"'))
     )
       throw Error(`Missing language switch or direction in ${folder}${page}`);
+    if (
+      page === "integrations" &&
+      (!html.includes("arabic-ink/element") ||
+        !html.includes("arabic-ink/angular"))
+    )
+      throw Error("Missing integration snippets");
     if (page === "index" && !html.includes('value="lam-lifted"'))
       throw Error("Missing pen style example");
   }

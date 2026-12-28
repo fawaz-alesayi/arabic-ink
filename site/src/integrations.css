@@ -42,7 +42,7 @@
   align-items: center;
   margin: 18px 0;
 }
-.framework-surface > span {
+.framework-surface > :is(span, arabic-ink, arabic-ink-player) {
   width: 100%;
 }
 .framework-actions {
@@ -110,4 +110,21 @@
   .recipe-surface {
     padding: 16px;
   }
+}
+.integration-guide {
+  margin-top: 48px;
+}
+.integration-guide p {
+  max-width: 72ch;
+}
+.integration-guide details {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+.integration-guide summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.integration-guide pre {
+  margin: 10px 0;
 }

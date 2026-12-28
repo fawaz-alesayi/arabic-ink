@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "ink-nuxt",
+  "dependencies": {
+    "nuxt": "4.7.1",
+    "vue": "3.5.42"
+  }
+}

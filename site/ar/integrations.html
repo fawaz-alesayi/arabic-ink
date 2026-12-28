@@ -6,7 +6,7 @@
     <meta content="width=device-width,initial-scale=1" name="viewport" />
     <title>أمثلة الاستخدام | Arabic Ink</title>
     <meta
-      content="جرّب الكتابة العربية مع React وSolid وSvelte وVue، وزامنها مع عناصر الصفحة."
+      content="جرّب الكتابة العربية مع React وSolid وSvelte وVue وAngular، وزامنها مع عناصر الصفحة."
       name="description"
     />
     <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
@@ -26,7 +26,7 @@
       <a aria-label="الصفحة الرئيسية" class="wordmark" href="/ar/"
         ><svg aria-hidden="true" viewbox="0 0 32 32">
           <path d="M25 10c-2-5-10-5-12 1s7 8 10 2c2 10-9 15-17 11"></path></svg
-        >Arabic Ink<span class="version">0.3.0</span></a
+        >Arabic Ink<span class="version">0.4.0</span></a
       >
       <nav aria-label="التنقل الرئيسي">
         <a href="/ar/#inspector"> الخطوط </a><a href="/ar/#start"> التثبيت </a
@@ -65,10 +65,39 @@
             </p>
           </div>
           <button class="primary" id="play-all" type="button">
-            أعد عرض الأمثلة الأربعة
+            أعد عرض الأمثلة الستة
           </button>
         </div>
         <div class="framework-grid" id="frameworks"></div>
+      </section>
+      <section class="integration-guide">
+        <h2>اختر طريقة الاستخدام</h2>
+        <p>
+          في Next.js استخدم مكوّن React، وفي Nuxt استخدم مكوّن Vue. ينطبق الأمر
+          نفسه على SvelteKit مع Svelte وSolidStart مع Solid. اعرض العبارة كنص
+          إلى أن يحمّل المتصفح ملف الحركة.
+        </p>
+        <details open>
+          <summary>HTML · Astro · Web Component</summary>
+          <p>
+            في Astro أو أي صفحة HTML، سجّل العنصر مرة واحدة في ملف JavaScript.
+            يبقى النص بين الوسمين مقروءًا حتى تكتمل عملية التحميل.
+          </p>
+          <pre><code>import { defineArabicInk } from "arabic-ink/element";
+defineArabicInk();</code></pre>
+          <pre><code>&lt;arabic-ink src="/hello.json" duration="3000" lang="ar" dir="rtl"&gt;
+  نكتب بالعربية
+&lt;/arabic-ink&gt;</code></pre>
+        </details>
+        <details>
+          <summary>Angular</summary>
+          <p>
+            في Angular، أضف المكوّن إلى قائمة imports، ثم مرّر إليه ملف الحركة
+            بعد تحميله.
+          </p>
+          <pre><code>import { ArabicInk } from "arabic-ink/angular";</code></pre>
+          <pre><code>&lt;arabic-ink-player [asset]="asset" /&gt;</code></pre>
+        </details>
       </section>
       <section aria-labelledby="recipes-heading" class="recipes">
         <div class="section-title">

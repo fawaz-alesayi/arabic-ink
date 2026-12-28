@@ -54,3 +54,7 @@ Visual direction: a working typography inspector, using Accelerate's paper, ink 
 | Final ink coverage                      | Per-font/file/axis reports and pixel checks                    | Does not validate pen order                                          |
 | Framework integrations work             | Real compiled examples, lifecycle and browser checks           | Tested framework versions are recorded, not every historical release |
 | Shared-scene performance                | Reproducible benchmark with dimensions, DPR and instance count | Hardware-specific measurements, no blanket low-end claim             |
+
+## Framework boundaries in 0.4
+
+React, Vue, Solid, Svelte and Angular own their own markup and bind it through `bindInk`. The Web Component owns a shadow subtree, uses `mountInk` and exposes a fallback slot. Each adapter maps its host's update and disposal rules onto the same runtime. Angular ships partial Ivy metadata in its optional subpath; the demo runs the linker at build time. There is no Angular compiler, framework generator or automatic custom element registration in the main entry. Next.js, Nuxt, SvelteKit and SolidStart use the corresponding framework adapter rather than a second wrapper.

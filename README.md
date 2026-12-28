@@ -4,11 +4,11 @@
 
 Animate Arabic text on the web using your own font. Arabic Ink draws from right to left, follows joins across letters, and lets you choose when the dots appear.
 
-[Try 57 fonts](https://ink.accelerate.sa/#inspector) · [See framework examples](https://ink.accelerate.sa/integrations.html) · [Download v0.3.0](https://github.com/fawaz-alesayi/arabic-ink/releases/tag/v0.3.0)
+[Try 57 fonts](https://ink.accelerate.sa/#inspector) · [See framework examples](https://ink.accelerate.sa/integrations.html) · [Download v0.4.0](https://github.com/fawaz-alesayi/arabic-ink/releases/tag/v0.4.0)
 
 ## When to use it
 
-Use Arabic Ink for a heading, invitation, title sequence or other short text you know in advance. You compile the font and text locally with Bun. Your site serves two files: a JSON description and a PNG that tells the player when to reveal each pixel. You don’t need to ship the font or install an animation library for playback.
+Use Arabic Ink for a heading, invitation, title sequence or other short text you know in advance. You compile the font and text locally with Node.js or Bun. Your site serves two files: a JSON description and a PNG that tells the player when to reveal each pixel. You don’t need to ship the font or install an animation library for playback.
 
 The layout is fixed. If the wording, font settings or line breaks change, compile it again. For editable text or paragraphs that need to wrap as the screen changes, use ordinary HTML text.
 
@@ -16,15 +16,15 @@ The layout is fixed. If the wording, font settings or line breaks change, compil
 
 ## Quick start
 
-This example uses Bun 1.4 or newer and a browser project with a bundler such as Vite. The package is distributed through GitHub Releases, not npm.
+Use Node.js 22.22.3 or newer and a browser project with a bundler such as Vite. Only the build step needs Node. You can also compile with Bun 1.4+ using `bunx --bun arabic-ink`.
 
 ### 1. Install and compile
 
 Replace `./font.ttf` with a font that covers the text.
 
 ```sh
-bun add https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.3.0/arabic-ink-0.3.0.tgz
-bunx arabic-ink --font ./font.ttf \
+npm install https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.4.0/arabic-ink-0.4.0.tgz
+npx arabic-ink --font ./font.ttf \
   --text "نكتب بالعربية" --out ./public/hello
 ```
 
@@ -145,17 +145,34 @@ Texture memory is approximately `width × height × 4` bytes on the CPU and agai
 
 ## Frameworks and animation engines
 
-| Import                      | API                                              |
-| --------------------------- | ------------------------------------------------ |
-| `arabic-ink/react`          | `ArabicInk` component, `useArabicInk` hook       |
-| `arabic-ink/solid`          | `createArabicInk` lifecycle primitive            |
-| `arabic-ink/svelte`         | `arabicInk` action                               |
-| `arabic-ink/vue`            | `ArabicInk` component, `useArabicInk` composable |
-| `arabic-ink/recipes/gsap`   | `gsapInk`                                        |
-| `arabic-ink/recipes/motion` | `motionInk`                                      |
-| `arabic-ink/recipes/anime`  | `animeInk`                                       |
+Use the native adapter for React (including Next.js), Vue (Nuxt), Svelte (SvelteKit), Solid (SolidStart) or Angular. For plain HTML, Astro and other frameworks that support custom elements, register the Web Component once in your browser entry point:
 
-These are optional peer dependencies. The core never imports them. Install only the framework/engine you use. See [framework examples](docs/frameworks.md) and [animation recipes](docs/recipes.md).
+```js
+import { defineArabicInk } from "arabic-ink/element";
+defineArabicInk();
+```
+
+```html
+<arabic-ink src="/hello.json" duration="3000" lang="ar" dir="rtl">
+  نكتب بالعربية
+</arabic-ink>
+```
+
+The text is readable before the player loads and if loading fails. Set `progress="0.5"` to pause halfway, or add `loop` to repeat. See the [live examples](https://ink.accelerate.sa/integrations.html) and [SSR patterns](docs/frameworks.md#server-rendering-and-hydration).
+
+| Import                      | API                                                     |
+| --------------------------- | ------------------------------------------------------- |
+| `arabic-ink/angular`        | Standalone `ArabicInk` component                        |
+| `arabic-ink/element`        | `defineArabicInk()` registers `<arabic-ink>`            |
+| `arabic-ink/react`          | `ArabicInk` component, `useArabicInk` hook              |
+| `arabic-ink/solid`          | `createArabicInk` lifecycle primitive                   |
+| `arabic-ink/svelte`         | `attachArabicInk` attachment, legacy `arabicInk` action |
+| `arabic-ink/vue`            | `ArabicInk` component, `useArabicInk` composable        |
+| `arabic-ink/recipes/gsap`   | `gsapInk`                                               |
+| `arabic-ink/recipes/motion` | `motionInk`                                             |
+| `arabic-ink/recipes/anime`  | `animeInk`                                              |
+
+The frameworks and animation engines are optional peer dependencies. The core never imports them. Install only the framework/engine you use. See [framework examples](docs/frameworks.md) and [animation recipes](docs/recipes.md).
 
 ## Data and control API
 
@@ -182,6 +199,8 @@ The bidi resolver uses Unicode 13 data from bidi-js. This is separate from HarfB
 
 ## Run the source checkout
 
+Building the library itself uses Bun 1.4+ and the Angular compiler. We test the checkout on Node 24.21.0 with npm. Consumers do not need the Angular compiler to use the core player.
+
 ```sh
 bun install --frozen-lockfile
 bun run check
@@ -191,7 +210,7 @@ bun run catalog:compile
 bun run dev
 ```
 
-The catalog takes several minutes to compile. Unit tests use the licensed fonts in this repository and don’t need the full catalog. To use the CLI from a built checkout, replace `bunx arabic-ink` with `bun dist/compiler/cli.js`.
+The catalog takes several minutes to compile. Unit tests use the licensed fonts in this repository and don’t need the full catalog. To use the CLI from a built checkout, replace `npx arabic-ink` with `bun dist/compiler/cli.js`.
 
 ## Tests and Google Fonts audit
 
@@ -199,8 +218,9 @@ The catalog takes several minutes to compile. Unit tests use the licensed fonts 
 bun run test               # Compiler, font formats, topology and playback units
 bun run typecheck
 bun run build              # ESM, declarations, dependency and gzip-size gate
-bun run test:package       # Fresh Bun install, strict declarations, exports and CLI
+bun run test:package       # Fresh npm and Bun installs, declarations, exports and CLI
 bun run test:browser       # Local runner; use an isolated test browser
+node integration/check.mjs # Optional packed-app tests; see integration/README.md
 bun run catalog:restore   # Restore the committed snapshot, validating SHA-256
 bun run catalog:sync      # Refresh and pin Google Fonts metadata/font sources
 bun run catalog:compile   # Full catalog audit + verifier assets

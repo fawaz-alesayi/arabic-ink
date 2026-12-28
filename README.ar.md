@@ -2,7 +2,7 @@
 
 # الكتابة بالعربية مع Arabic Ink
 
-[English](README.md) · [جرّب 57 خطًا](https://ink.accelerate.sa/ar/#inspector) · [أمثلة عملية](https://ink.accelerate.sa/ar/integrations.html) · [نزّل الإصدار 0.3.0](https://github.com/fawaz-alesayi/arabic-ink/releases/tag/v0.3.0)
+[English](README.md) · [جرّب 57 خطًا](https://ink.accelerate.sa/ar/#inspector) · [أمثلة عملية](https://ink.accelerate.sa/ar/integrations.html) · [نزّل الإصدار 0.4.0](https://github.com/fawaz-alesayi/arabic-ink/releases/tag/v0.4.0)
 
 تتيح لك مكتبة Arabic Ink عرض عبارة على موقعك كأنها تُكتب باليد. تختار الخط والنص، وتحدّد متى يرفع القلم عن الورق ومتى يضع النقاط.
 
@@ -16,17 +16,19 @@
 
 ## أضف عبارة إلى موقعك
 
-تحتاج إلى Bun بإصدار 1.4 أو أحدث، وإلى مشروع يستخدم أداة مثل Vite. نزّل المكتبة من إصدارات GitHub، ثم ضع مسار ملف الخط مكان `./font.ttf` في الأمر التالي:
+استخدم Node.js بإصدار 22.22.3 أو أحدث، ومشروعًا يعتمد على أداة مثل Vite. ثبّت المكتبة ثم ضع مسار ملف الخط مكان `./font.ttf` في الأمر التالي:
 
 <div dir="ltr">
 
 ```sh
-bun add https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.3.0/arabic-ink-0.3.0.tgz
-bunx arabic-ink --font ./font.ttf \
+npm install https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.4.0/arabic-ink-0.4.0.tgz
+npx arabic-ink --font ./font.ttf \
   --text "نكتب بالعربية" --out ./public/hello
 ```
 
 </div>
+
+إذا كنت تفضّل Bun، فاستبدل `npm install` بـ`bun add` في أمر التثبيت و`bunx --bun arabic-ink` بدلًا من `npx arabic-ink` لتجهيز النص.
 
 ستجد الملفين `hello.json` و`hello.png` في مجلد `public`. أبقهما في المجلد نفسه. واكتب العبارة في الصفحة ليتمكن الزائر من قراءتها قبل اكتمال التحميل:
 
@@ -68,7 +70,7 @@ const view = mountInk(host, asset, { duration: 3000 });
 <div dir="ltr">
 
 ```sh
-bunx arabic-ink --font ./font.ttf --text "نكتب" \
+npx arabic-ink --font ./font.ttf --text "نكتب" \
   --pen-style lifted --mark-timing stroke --out ./public/early
 ```
 
@@ -103,13 +105,42 @@ await writeFile("./public/salam.png", result.png);
 
 ## استخدام المكتبة في تطبيقك
 
-تجد [أمثلة تفاعلية](https://ink.accelerate.sa/ar/integrations.html) لأطر العمل React وVue وSolid وSvelte. يكفي أن تثبّت إطار العمل الذي تستخدمه. وإذا أردت مزامنة الكتابة مع حركة عناصر أخرى، فراجع [أمثلة GSAP وMotion وAnime.js](docs/recipes.md).
+تجد [أمثلة تفاعلية](https://ink.accelerate.sa/ar/integrations.html) لأطر العمل React وVue وAngular وSolid وSvelte. يكفي أن تثبّت إطار العمل الذي تستخدمه. وإذا أردت مزامنة الكتابة مع حركة عناصر أخرى، فراجع [أمثلة GSAP وMotion وAnime.js](docs/recipes.md).
+
+إذا كنت تستخدم Next.js أو Nuxt أو SvelteKit أو SolidStart، فاعرض العبارة أولًا كنص عادي، ثم حمّل ملف الحركة في المتصفح. ستجد [مثالًا لكل إطار هنا](docs/frameworks.md#server-rendering-and-hydration).
+
+### هل أحتاج إلى إطار عمل؟
+
+لا. يمكنك استخدام عنصر HTML مخصّص في موقعك أو في مشروع Astro مثلًا. سجّل العنصر مرة واحدة في ملف JavaScript:
+
+<div dir="ltr">
+
+```js
+import { defineArabicInk } from "arabic-ink/element";
+defineArabicInk();
+```
+
+</div>
+
+ثم ضعه في الصفحة واكتب العبارة بين الوسمين لتظل مقروءة إذا تعذّر تحميل الحركة:
+
+<div dir="ltr">
+
+```html
+<arabic-ink src="/hello.json" duration="3000" lang="ar" dir="rtl">
+  نكتب بالعربية
+</arabic-ink>
+```
+
+</div>
+
+أضف `loop` لتكرار العرض أو `progress="0.5"` لإيقاف الكتابة في منتصف العبارة. في Angular، استخدم [المكوّن المستقل](docs/frameworks.md#angular) لتمرير النص المجهّز وخيارات العرض مباشرة.
 
 لعرض نسخ كثيرة من العبارة في وقت واحد، استخدم `createInkScene` لمشاركة مساحة الرسم بينها. راجع [مثالًا كاملًا](README.md#many-concurrent-instances) و[تفاصيل واجهة البرمجة](README.md#data-and-control-api).
 
 ## تشغيل المشروع محليًا
 
-بعد تنزيل المستودع، ثبّت الاعتماديات وشغّل الاختبارات:
+لبناء المكتبة نفسها، استخدم Node.js 24.21 وnpm وBun 1.4 أو أحدث. بعد تنزيل المستودع، ثبّت الاعتماديات وشغّل الاختبارات:
 
 <div dir="ltr">
 

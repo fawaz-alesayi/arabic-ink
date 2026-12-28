@@ -1,6 +1,6 @@
 # Contributing
 
-Use Bun and the committed `bun.lock`. Start with `docs/architecture.md` and `docs/verification.md` so ink coverage is not mistaken for a pen-order guarantee.
+Use Node.js 24.15+ (24.x), npm and Bun 1.4+ with the committed `bun.lock`. Start with `docs/architecture.md` and `docs/verification.md` so ink coverage is not mistaken for a pen-order guarantee.
 
 ```sh
 bun install --frozen-lockfile

@@ -6,7 +6,7 @@
     <title>Integrations | Arabic Ink</title>
     <meta
       name="description"
-      content="Working Arabic Ink examples for React, Solid, Svelte, Vue, GSAP, Motion and Anime.js."
+      content="Working Arabic Ink examples for React, Solid, Svelte, Vue, Angular, Web Components, GSAP, Motion and Anime.js."
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link
@@ -25,7 +25,7 @@
       <a class="wordmark" href="/" aria-label="Arabic Ink home"
         ><svg viewBox="0 0 32 32" aria-hidden="true">
           <path d="M25 10c-2-5-10-5-12 1s7 8 10 2c2 10-9 15-17 11" /></svg
-        >Arabic Ink<span class="version">0.3.0</span></a
+        >Arabic Ink<span class="version">0.4.0</span></a
       >
       <nav aria-label="Main">
         <a href="/#inspector">Fonts</a><a href="/#start">Setup</a
@@ -64,10 +64,40 @@
             </p>
           </div>
           <button type="button" id="play-all" class="primary">
-            Replay all four
+            Replay all six
           </button>
         </div>
         <div id="frameworks" class="framework-grid"></div>
+      </section>
+      <section class="integration-guide">
+        <h2>Which integration should I use?</h2>
+        <p>
+          Use React for Next.js, Vue for Nuxt, Svelte for SvelteKit and Solid
+          for SolidStart. Render readable text on the server, then load the
+          animation in the browser.
+        </p>
+        <details open>
+          <summary>HTML · Astro · Web Component</summary>
+          <p>
+            For Astro or plain HTML, register the element once in your browser
+            entry file. The text inside the tag stays readable while the
+            animation loads.
+          </p>
+          <pre><code>import { defineArabicInk } from "arabic-ink/element";
+defineArabicInk();</code></pre>
+          <pre><code>&lt;arabic-ink src="/hello.json" duration="3000" lang="ar" dir="rtl"&gt;
+  نكتب بالعربية
+&lt;/arabic-ink&gt;</code></pre>
+        </details>
+        <details>
+          <summary>Angular</summary>
+          <p>
+            In Angular, add the standalone component to your imports and pass it
+            a decoded asset.
+          </p>
+          <pre><code>import { ArabicInk } from "arabic-ink/angular";</code></pre>
+          <pre><code>&lt;arabic-ink-player [asset]="asset" /&gt;</code></pre>
+        </details>
       </section>
       <section class="recipes" aria-labelledby="recipes-heading">
         <div class="section-title">

@@ -20,7 +20,7 @@
       <a aria-label="الصفحة الرئيسية" class="wordmark" href="/ar/"
         ><svg aria-hidden="true" viewbox="0 0 32 32">
           <path d="M25 10c-2-5-10-5-12 1s7 8 10 2c2 10-9 15-17 11"></path></svg
-        >Arabic Ink<span class="version">0.3.0</span></a
+        >Arabic Ink<span class="version">0.4.0</span></a
       >
       <nav aria-label="التنقل الرئيسي">
         <a href="#inspector"> الخطوط </a><a href="#start"> التثبيت </a
@@ -271,16 +271,16 @@
           <p class="eyebrow">خطوات التثبيت</p>
           <h2>أضفه إلى موقعك</h2>
           <p>
-            جهّز النص والخط على جهازك باستخدام Bun قبل نشر الموقع. يحتاج المتصفح
-            إلى ملفين فقط لتشغيل الحركة: ملف JSON يصف النص وملف PNG يحدّد متى
-            يظهر كل جزء منه.
+            جهّز النص والخط على جهازك باستخدام Node.js بإصدار 22.22.3 أو أحدث
+            قبل نشر الموقع. يحتاج المتصفح إلى ملفين فقط لتشغيل الحركة: ملف JSON
+            يصف النص وملف PNG يحدّد متى يظهر كل جزء منه.
           </p>
           <p>
             لا حاجة إلى إرسال ملف الخط إلى المتصفح. وإذا غيّرت النص أو الخط أو
             مواضع فواصل الأسطر، فأعد تجهيز الملفين.
           </p>
           <a class="text-link" href="/ar/integrations.html">
-            جرّب أمثلة React وVue وSolid وSvelte ←
+            جرّب المكتبة مع خمسة أطر عمل أو من دون إطار ←
           </a>
         </div>
         <div class="steps">
@@ -289,8 +289,8 @@
             <button data-copy="compile" type="button">انسخ</button>
           </h3>
           <p>ضع مسار ملف الخط مكان <code>font.ttf</code>.</p>
-          <pre><code id="compile">bun add https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.3.0/arabic-ink-0.3.0.tgz
-bunx arabic-ink --font ./font.ttf \
+          <pre><code id="compile">npm install https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.4.0/arabic-ink-0.4.0.tgz
+npx arabic-ink --font ./font.ttf \
   --text "نكتب بالعربية" --out ./public/hello</code></pre>
           <h3>
             2. أضف النص إلى صفحة HTML

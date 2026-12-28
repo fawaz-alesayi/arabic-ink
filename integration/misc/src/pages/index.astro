@@ -1,0 +1,17 @@
+<html lang="ar" dir="rtl"><body>
+<h1><arabic-ink src="/primary.json" progress="0.75">نكتب بالعربية</arabic-ink></h1>
+<div id="lit"></div><div id="preact"></div>
+<div id="alpine" x-data="{url:'/primary.json'}"><arabic-ink x-bind:src="url" progress="0.75">نكتب بالعربية</arabic-ink></div>
+<div id="htmx" hx-get="/fragment.html" hx-trigger="load"></div>
+<script>
+import {defineArabicInk} from "arabic-ink/element";
+import {html,render} from "lit";
+import {h,render as preact} from "preact";
+import Alpine from "alpinejs";
+import "htmx.org";
+defineArabicInk();
+render(html`<arabic-ink src="/primary.json" progress="0.75">نكتب بالعربية</arabic-ink>`,document.querySelector("#lit")!);
+preact(h("arabic-ink",{src:"/primary.json",progress:"0.75"},"نكتب بالعربية"),document.querySelector("#preact")!);
+Alpine.start();
+</script>
+</body></html>

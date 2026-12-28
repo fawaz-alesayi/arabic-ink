@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "ink-misc",
+  "dependencies": {
+    "@builder.io/qwik": "1.20.5",
+    "alpinejs": "3.17.6",
+    "astro": "7.5.3",
+    "htmx.org": "2.0.11",
+    "lit": "3.3.3",
+    "preact": "11.3.0",
+    "vite": "7.3.8"
+  }
+}

@@ -50,7 +50,7 @@ test("Solid primitive is inert during SSR", () => {
     dispose();
   });
 });
-test("Svelte example server-renders text; its action does not create a canvas context", async () => {
+test("Svelte example server-renders text; its attachment does not create a canvas context", async () => {
   const source = await Bun.file("site/examples/svelte/Example.svelte").text();
   const result = compile(source, {
     filename: "Example.svelte",
@@ -71,4 +71,12 @@ test("Svelte example server-renders text; its action does not create a canvas co
   expect(html.body).toContain(asset.program.text);
   expect(html.body).toContain("data-ink-fallback");
   expect(html.body).toContain("hidden");
+});
+
+test("element registration is safe on the server, including repeated imports", async () => {
+  const { defineArabicInk } = await import("../src/adapters/element");
+  expect(() => {
+    defineArabicInk();
+    defineArabicInk();
+  }).not.toThrow();
 });
