@@ -4,7 +4,7 @@
 
 Animate Arabic text on the web using your own font. Arabic Ink draws from right to left, follows joins across letters, and lets you choose when the dots appear.
 
-[Try 57 fonts](https://ink.accelerate.sa/#inspector) · [See framework examples](https://ink.accelerate.sa/integrations.html) · [Download v0.4.0](https://github.com/fawaz-alesayi/arabic-ink/releases/tag/v0.4.0)
+[Try 57 fonts](https://ink.accelerate.sa/#inspector) · [See framework examples](https://ink.accelerate.sa/integrations.html) · [npm](https://www.npmjs.com/package/arabic-ink) · [Download v0.4.0](https://github.com/fawaz-alesayi/arabic-ink/releases/tag/v0.4.0)
 
 ## When to use it
 
@@ -23,7 +23,7 @@ Use Node.js 22.22.3 or newer and a browser project with a bundler such as Vite. 
 Replace `./font.ttf` with a font that covers the text.
 
 ```sh
-npm install https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.4.0/arabic-ink-0.4.0.tgz
+npm install arabic-ink
 npx arabic-ink --font ./font.ttf \
   --text "نكتب بالعربية" --out ./public/hello
 ```

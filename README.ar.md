@@ -2,7 +2,7 @@
 
 # الكتابة بالعربية مع Arabic Ink
 
-[English](README.md) · [جرّب 57 خطًا](https://ink.accelerate.sa/ar/#inspector) · [أمثلة عملية](https://ink.accelerate.sa/ar/integrations.html) · [نزّل الإصدار 0.4.0](https://github.com/fawaz-alesayi/arabic-ink/releases/tag/v0.4.0)
+[English](README.md) · [جرّب 57 خطًا](https://ink.accelerate.sa/ar/#inspector) · [أمثلة عملية](https://ink.accelerate.sa/ar/integrations.html) · [الحزمة على npm](https://www.npmjs.com/package/arabic-ink) · [نزّل الإصدار 0.4.0](https://github.com/fawaz-alesayi/arabic-ink/releases/tag/v0.4.0)
 
 تتيح لك مكتبة Arabic Ink عرض عبارة على موقعك كأنها تُكتب باليد. تختار الخط والنص، وتحدّد متى يرفع القلم عن الورق ومتى يضع النقاط.
 
@@ -21,14 +21,14 @@
 <div dir="ltr">
 
 ```sh
-npm install https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.4.0/arabic-ink-0.4.0.tgz
+npm install arabic-ink
 npx arabic-ink --font ./font.ttf \
   --text "نكتب بالعربية" --out ./public/hello
 ```
 
 </div>
 
-إذا كنت تفضّل Bun، فاستبدل `npm install` بـ`bun add` في أمر التثبيت و`bunx --bun arabic-ink` بدلًا من `npx arabic-ink` لتجهيز النص.
+إذا كنت تفضّل Bun، فثبّت المكتبة بأمر `bun add arabic-ink`، واستخدم `bunx --bun arabic-ink` بدلًا من `npx arabic-ink` لتجهيز النص.
 
 ستجد الملفين `hello.json` و`hello.png` في مجلد `public`. أبقهما في المجلد نفسه. واكتب العبارة في الصفحة ليتمكن الزائر من قراءتها قبل اكتمال التحميل:
 
