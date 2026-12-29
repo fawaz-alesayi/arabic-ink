@@ -328,6 +328,8 @@ export async function runReducedMotionCheck() {
     for (const factory of [gsapInk, motionInk, animeInk]) {
       const recipe = factory(c);
       assert(c.progress === 1 && !c.playing, "Recipe ignored reduced motion");
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      assert(c.progress === 1, "A late frame rewound the finished text");
       recipe.dispose();
     }
     return { native: true, gsap: true, motion: true, anime: true };

@@ -1,0 +1,337 @@
+---
+import Base from "../layouts/Base.astro";
+import Header from "./Header.astro";
+import ink from "../generated/ink.json";
+import catalog from "../../public/catalog/index.json";
+import { copy, plain } from "../home/copy";
+import "../home/home.css";
+interface Props {
+  locale: "en" | "ar";
+}
+const { locale } = Astro.props;
+const t = copy[locale];
+const ar = locale === "ar";
+const base = ar ? "/ar" : "";
+const line = (i: number) => (i < 4 ? 0 : 1);
+const code = [
+  `npm install arabic-ink
+npx arabic-ink --font ./font.ttf \\
+  --text "نكتب بالعربية" \\
+  --out ./public/hello`,
+  `<arabic-ink src="/hello.json"
+  duration="3000" lang="ar" dir="rtl">
+  نكتب بالعربية
+</arabic-ink>`,
+  `import { defineArabicInk }
+  from "arabic-ink/element";
+
+defineArabicInk();`,
+];
+const clocks = [
+  `controller.play({ duration: 2400 });`,
+  `import { animate } from "motion";
+
+animate(0, 1, {
+  duration: 2.4,
+  ease: [0.8, 0, 0.1, 1],
+  onUpdate: (p) => controller.seek(p),
+});`,
+  `import { animate } from "motion";
+
+animate(0, 1, {
+  type: "spring",
+  duration: 2.4,
+  bounce: 0,
+  onUpdate: (p) => controller.seek(p),
+});`,
+];
+const shape = (name: keyof typeof ink) => ink[name];
+---
+
+<Base
+  locale={locale}
+  title={t.title}
+  description={t.description}
+  path="/"
+  theme="#0618b8"
+  legacy
+>
+  <Fragment slot="head">
+    {
+      [
+        ["hero", "(min-width: 700px)"],
+        ["hero-tall", "(max-width: 699.98px)"],
+      ].flatMap(([name, media]) =>
+        ["json", "png", "pen.json"].map((type) => (
+          <link
+            rel="preload"
+            as="fetch"
+            crossorigin
+            href={`/ink/${name}.${type}`}
+            media={media}
+          />
+        )),
+      )
+    }
+  </Fragment>
+  <a class="skip" href="#start">{t.skip}</a>
+  <section class="hero" data-tone="lapis" aria-labelledby="title">
+    <Header locale={locale} path="/" />
+    <div class="hero-sheet">
+      {
+        (["hero", "hero-tall"] as const).map((name) => (
+          <div
+            class={`hero-ink ${name === "hero" ? "wide" : "tall"}`}
+            data-ink={name}
+            style={`--w:${shape(name).width};--h:${shape(name).height}`}
+          >
+            <svg
+              viewBox={`0 0 ${shape(name).width} ${shape(name).height}`}
+              fill="currentColor"
+              aria-hidden="true"
+              set:html={shape(name).glyphs}
+            />
+            <canvas aria-hidden="true" />
+            <i class="nib" />
+          </div>
+        ))
+      }
+    </div>
+    <div class="kashida hero-time" dir="rtl">
+      <input
+        id="hero-time"
+        type="range"
+        min="0"
+        max="1000"
+        value="0"
+        aria-label={t.heroLabel}
+      />
+    </div>
+    <div class="hero-text">
+      <div>
+        <h1 id="title">{t.h1}</h1>
+        <p>{t.lead}</p>
+      </div>
+      <a class="button" href="#start">{t.start}</a>
+    </div>
+  </section>
+
+  <section class="verse" id="verse" aria-labelledby="poet">
+    <div class="verse-stage">
+      <canvas aria-hidden="true"></canvas>
+      <i class="nib"></i>
+      <figure class="bayt">
+        <blockquote lang="ar" dir="rtl">
+          <span class="sr">{plain.join(" ")}</span>
+          {
+            [0, 1].map((n) => (
+              <span class="hemistich" aria-hidden="true">
+                {plain.map(
+                  (_, i) =>
+                    line(i) === n && (
+                      <img
+                        src={`/ink/verse-${i}.svg`}
+                        alt=""
+                        loading="lazy"
+                        width={shape(`verse-${i}` as "verse-0").width}
+                        height={shape(`verse-${i}` as "verse-0").height}
+                        style={`--w:${shape(`verse-${i}` as "verse-0").width}`}
+                      />
+                    ),
+                )}
+              </span>
+            ))
+          }
+        </blockquote>
+        <figcaption>
+          {t.verseEnd && <span class="sr">{t.verseEnd}</span>}
+          <cite id="poet">{t.poet}</cite>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="lab" id="strokes" aria-labelledby="lab-title">
+    <div class="lab-text">
+      <h2 id="lab-title">{t.labTitle}</h2>
+      <fieldset>
+        <legend>{t.pen}</legend>
+        <div class="choices">
+          {
+            (["flowing", "lifted"] as const).map((v, i) => (
+              <label>
+                <input type="radio" name="pen" value={v} checked={!i} />
+                <span>{t.pens[v]}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>{t.dots}</legend>
+        <div class="choices">
+          {
+            (["part", "stroke", "word"] as const).map((v, i) => (
+              <label>
+                <input type="radio" name="dots" value={v} checked={!i} />
+                <span>{t.dot[v]}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <details>
+        <summary>{t.code}</summary>
+        <pre dir="ltr"><code id="lab-flags">--pen-style flowing --mark-timing part</code></pre>
+      </details>
+    </div>
+    <div class="lab-sheet">
+      <div
+        class="lab-ink"
+        lang="ar"
+        style={`--w:${shape("pens-flowing-part").width};--h:${shape("pens-flowing-part").height}`}
+      >
+        <svg
+          class="ghost"
+          viewBox={`0 0 ${shape("pens-flowing-part").width} ${shape("pens-flowing-part").height}`}
+          fill="currentColor"
+          role="img"
+          aria-label="أقلام"
+          set:html={shape("pens-flowing-part").glyphs}
+        />
+        <canvas aria-hidden="true"></canvas>
+        <svg
+          class="routes"
+          viewBox={`0 0 ${shape("pens-flowing-part").width} ${shape("pens-flowing-part").height}`}
+          aria-hidden="true"></svg>
+        <i class="nib"></i>
+      </div>
+      <div class="transport">
+        <button class="button" id="lab-replay" type="button">{t.replay}</button>
+        <div class="timeline" dir="rtl">
+          <div class="segments" aria-hidden="true"></div>
+          <input
+            id="lab-time"
+            type="range"
+            min="0"
+            max="1000"
+            value="1000"
+            aria-label={t.timeline}
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="clock" id="motion" aria-labelledby="clock-title">
+    <div class="clock-ink" lang="ar">
+      <svg
+        class="ghost"
+        viewBox={`0 0 ${shape("write").width} ${shape("write").height}`}
+        fill="currentColor"
+        role="img"
+        aria-label="اكتب"
+        set:html={shape("write").glyphs}
+      />
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <div class="clock-text">
+      <h2 id="clock-title">{t.clockTitle}</h2>
+      <div class="choices">
+        {
+          t.clocks.map((label, i) => (
+            <button type="button" data-clock={i} aria-pressed={i ? "false" : "true"}>
+              {label}
+            </button>
+          ))
+        }
+      </div>
+      <svg class="graph" viewBox="-2 -10 104 64" role="img" aria-label={t.clockGraph}>
+        <path class="axis" d="M0 0H100M0 50H100"></path>
+        <polyline class="curve" points=""></polyline>
+        <rect class="dot" x="-2" y="-2" width="4" height="4"></rect>
+      </svg>
+      <details>
+        <summary>{t.code}</summary>
+        {
+          clocks.map((c, i) => (
+            <pre dir="ltr" data-clock-code={i} hidden={i > 0}><code>{c}</code></pre>
+          ))
+        }
+      </details>
+    </div>
+  </section>
+
+  <section class="wall" id="hands" aria-labelledby="wall-title">
+    <div class="wall-head">
+      <h2 id="wall-title">{t.wallTitle}</h2>
+    </div>
+    <div class="wall-grid">
+      <canvas aria-hidden="true"></canvas>
+      {
+        catalog.fonts.map((f) => (
+          <a href={`${base}/fonts.html?font=${f.id}&sample=joins`} data-font={f.id}>
+            <bdi>{f.family}</bdi>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="mashq" id="mashq" aria-labelledby="mashq-title">
+    <canvas aria-hidden="true"></canvas>
+    <h2 class="sr" id="mashq-title">{t.mashqTitle}</h2>
+  </section>
+
+  <section class="start" id="start" aria-labelledby="start-title">
+    <div class="start-steps">
+      <h2 id="start-title">{t.startTitle}</h2>
+      <div>
+        {
+          t.steps.map((title, i) => (
+            <details>
+              <summary><bdi>{title}</bdi></summary>
+              {i === 0 && <p>{t.fontHint}</p>}
+              <div class="code" dir="ltr">
+                <pre><code>{code[i]}</code></pre>
+                <button type="button" data-copy-text={code[i]} aria-label={`${t.copy}: ${title}`}>
+                  <span dir="auto" aria-live="polite">{t.copy}</span>
+                </button>
+              </div>
+            </details>
+          ))
+        }
+      </div>
+      <a class="link" href={base + "/integrations.html"}>{t.examples}</a>
+    </div>
+    <div class="hello" style={`aspect-ratio:${shape("hello").width}/${shape("hello").height}`}>
+      <arabic-ink lang="ar" dir="rtl" duration="3000">نكتب بالعربية</arabic-ink>
+    </div>
+  </section>
+
+  <footer class="end">
+    <div
+      class="end-ink"
+      lang="ar"
+      style={`--w:${shape("end").width};--h:${shape("end").height}`}
+    >
+      <svg
+        class="ghost"
+        viewBox={`0 0 ${shape("end").width} ${shape("end").height}`}
+        fill="currentColor"
+        role="img"
+        aria-label="تمّت"
+        set:html={shape("end").glyphs}
+      />
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <nav aria-label={ar ? "روابط" : "More"}>
+      <a href="https://github.com/fawaz-alesayi/arabic-ink">GitHub</a>
+      <a href="https://github.com/fawaz-alesayi/arabic-ink/blob/main/docs/motion.md">{t.guide}</a>
+      <a href="https://accelerate.sa/">Accelerate</a>
+    </nav>
+  </footer>
+  <script>
+    import "../home/hero";
+  </script>
+</Base>

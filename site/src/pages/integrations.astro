@@ -1,0 +1,18 @@
+---
+import Tool from "../components/Tool.astro";
+import "../integrations.css";
+import html from "../bodies/integrations.en.html?raw";
+---
+
+<Tool
+  locale="en"
+  path="/integrations.html"
+  main="integration-main"
+  title="Examples | Arabic Ink"
+  description="Working Arabic Ink examples for React, Solid, Svelte, Vue, Angular, Web Components, GSAP, Motion and Anime.js."
+  html={html}
+>
+  <script>
+    import "../integrations";
+  </script>
+</Tool>

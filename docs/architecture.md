@@ -1,60 +1,51 @@
-# Arabic Ink: architecture and verification boundaries
+# How Arabic Ink turns a font into handwriting
 
-## Product decision
+Open [نكتب in the inspector](https://ink.accelerate.sa/fonts?font=amiri&sample=joins#inspector) and drag the slider. The pen draws the first letter, climbs the arm of ك, lifts and returns to the fork. The letters touch, yet the word takes several strokes.
 
-Compile font data and text ahead of time. Ship a small, dependency-free player and a PNG arrival-time field, not HarfBuzz, font parsing, rasterization, or skeletonization. Use one WebGL2 scene to batch many simultaneous instances. The React, Solid, Svelte and Vue integrations reuse that player; the animation recipes control the same normalized playhead.
+That distinction explains why Arabic Ink looks at joined letters together. It also explains the limit of the approach: **the font tells us where the ink belongs, but not when it got there.**
 
-This targets known text in headings, illustrations and motion design. Arbitrary user-entered text requires a server/build compilation step. Layout is baked: change text, font axes, OpenType features or line breaks and recompile. There is no runtime font download and no automatic CSS reflow.
+## What runs where?
 
-**Keep Arabic Ink standalone.** In [Tegaki 1.1.0's plugin contract](https://github.com/gkurt/tegaki/blob/32654a4cfb0fa6a2873264cf693316acd59d1627/packages/renderer/src/core/types.ts#L376-L414), geometry operates on one stroke and timing returns one entry per existing stroke. Arabic Ink has to join outlines before either of those stages, change stroke count and compute shared pixel ownership. A custom painter could host another renderer, but would still require this compiler and duplicate playback responsibilities. An adapter can drive progress without making the compiler a plugin.
+| On your computer, before publishing                                     | In the visitor's browser                                               |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Read the font, lay out the text and estimate a path for the pen.        | Load two files: a description of the phrase and a PNG with the timing. |
+| Decide which pixels belong to each stroke and when they appear.         | Compare each pixel's time with the current playback position.          |
+| Rebuild when the words, font settings, line breaks or pen style change. | Change the size, color, speed or position without rebuilding.          |
 
-## Shared inference, not font profiles
+The player doesn't fetch a font, run a handwriting model or contact a font service. The compiler's font and image tools stay out of the browser bundle.
 
-1. Decode TTF/OTF/TTC/WOFF/WOFF2. Resolve Unicode bidi runs and shape them with HarfBuzz.
-2. Group eligible Arabic clusters into joined parts. Rasterize positioned base outlines together at the chosen pixels-per-em resolution; keep unjoined glyphs and GDEF marks separate.
-3. Thin the ink into a connected skeleton, compress it to a graph, prune short outline-induced twigs and traverse its edges. Prefer available cycles over bridge edges, retrace short teeth, lift at tall arms and resume at their forks.
-4. Infer body/mark order from component area and GDEF classes. Release detached marks by joined part, supporting stroke or word. See [motion and calibration](motion.md). The same rules apply to every font.
-5. Propagate path arrival times through the actual ink, not across blank counters. Rasterize the whole original shaped outline separately so the final alpha mask remains the font's original geometry at the chosen resolution.
-6. Encode 16-bit reveal time and 8-bit ink alpha in an opaque PNG. Runtime frames change per-instance progress, rectangle and color. The shader reveals the already-computed ink.
+## How the compiler finds a path
 
-Generated assets are font-specific **data**, not hand-authored font-specific algorithms or profiles. No ML model, remote font service, per-letter lookup of pen paths, or glyph-name exception is used.
+1. **Lay out the text.** The compiler decodes TTF, OTF, TTC, WOFF or WOFF2. It resolves the direction of mixed text and uses HarfBuzz to choose the right letter forms, ligatures and positions.
+2. **Find joins.** It groups letters that can connect, then draws their outlines together on a pixel grid. It handles detached marks separately when the font identifies them as such.
+3. **Find the middle of each line.** The compiler thins the filled letters down to paths. Think of a map: a fork is a junction, a loop is a route back to the same place, and an endpoint is a dead end.
+4. **Plan a trip through the word.** It trims tiny spurs, follows loops before leaving them, doubles back over short teeth and may lift at a tall branch. It schedules dots and other marks according to the chosen timing. [See examples and exceptions](motion.md).
+5. **Give each pixel a time.** The compiler spreads timing from the path through the ink, never straight across the white space inside a letter. It draws the original outlines separately to preserve the final shape and edge opacity.
+6. **Save the result.** The PNG's red and green channels hold a 16-bit time. Blue holds 8-bit ink opacity. The PNG itself is opaque. Converting it to JPEG, changing its colors or resizing it damages the animation.
 
-## What this can and cannot recover
+The same rules run on every font. The resulting files depend on the font, but the code doesn't contain a separate set of paths for each typeface.
 
-A filled font outline does not contain a unique pen trajectory. A graph can preserve connectivity and loops; it cannot prove which stroke the original calligrapher made first, distinguish every decorative branch from a stroke, or recover strokes hidden by overlapping ink. Arabic writing traditions and display designs also differ.
+## What can go wrong?
 
-The result is an **inferred handwriting-like reveal**, not a calligraphy tutor or an authenticated reconstruction. The verifier shows the inferred centerlines and original outlines for that reason. Coverage alone must never be labeled “correct stroke order.” A complete stroke-order guarantee for every Arabic font is not achievable from outlines alone.
+- **A path looks unnatural.** Two people can write the same shape in different orders. Overlaps can hide a stroke, and an ornament can look like a branch. A dot might be a short stroke or a single tap. Use the inspector's path and outline overlays to judge the result. Even 100% coverage means only that every ink pixel has a time.
+- **A character is missing.** Compilation normally stops. The inspector reports omissions instead of borrowing another font. A glyph with no outline may simply add spacing or position another glyph. Check the text before treating an `empty-outline` or `noOutline` report as a bug.
+- **A color font loses its colors.** The player uses one color and the base vector outlines. It doesn't reproduce color palettes, COLR or SVG paints, or bitmap-only letters.
+- **The word looks soft at high zoom.** The inspector's SVG is a vector drawing. The animation uses a fixed grid. [Choose a resolution](api.md#make-the-files-from-the-command-line) for the largest intended size.
+- **Text doesn't wrap.** The compiler respects explicit line breaks. It doesn't do automatic reflow, vertical writing, fallback across fonts or live changes to variable font axes. Text entered by a visitor needs a separate compilation step.
+- **Mixed-direction text looks wrong.** The direction resolver uses Unicode 13 data from bidi-js. HarfBuzz handles letter shapes separately. Test newer directional characters with your own text.
 
-- Single-color vector base outlines are supported. COLR/SVG color paints, bitmap-only glyphs and color palettes are not reconstructed. Color fonts are cataloged and labeled as flattened.
-- Unsupported characters are errors by default. The verifier explicitly opts into diagnostics and omits missing glyphs; it never substitutes another font without saying so.
-- Fonts may contain intentional blank spacing or positioning glyphs. `empty-outline` and audit `noOutline` entries need interpretation, not an automatic failure verdict.
-- A dot may be a short stroke or a point-like stamp. There is no artificial outline tracing to make a dot look handwritten.
-- The field is raster data. Compile for the largest intended display size. The debug SVG stays vector-sharp at arbitrary zoom, but zoom cannot create new animation detail.
-- Bidi resolution uses bidi-js's Unicode 13 implementation. HarfBuzz's current shaping tables do not upgrade that dependency's bidi data. Newly introduced bidi characters outside that version need separate validation.
-- Explicit line breaks only. Multi-font fallback, vertical writing, cursive reflow, continuous variable-axis animation and arbitrary dynamic text are not v0.1 features.
+## How much memory does it use?
 
-## Runtime costs
+Multiply the image width by its height and then by four. A 1,024 × 512 image needs 2 MiB once decoded and about another 2 MiB on the GPU. The compressed file size is not a measure of that memory.
 
-The core has no runtime dependencies. Compiler dependencies are optional package dependencies and remain outside the browser bundle. Frameworks and animation engines are optional peers loaded only by their respective entry points.
+For repeated lettering, [share one canvas and one loaded asset](api.md#many-copies-on-one-canvas). WebGL2 skips offscreen rectangles and draws visible copies of each asset together. Canvas2D can draw the same output but does more work on the CPU. Test large or overlapping artwork on the target device.
 
-Each distinct asset uses `width × height × 4` bytes of CPU pixel data and approximately the same GPU texture storage. Share a loaded asset and one scene. A scene issues one instanced draw call per distinct asset with visible instances. Controller advancement uses a shared RAF, stops when idle, pauses while the document is hidden, and respects reduced motion. Canvas2D is a functional CPU fallback, not the recommended backend for massive concurrency.
+Native players share one frame loop. It stops when idle and stops counting elapsed time while the page is hidden. Each framework component normally owns a separate canvas, so thousands of components won't give you the savings of a shared scene.
 
-Many independent DOM components still mean many canvas contexts. Do not render a thousand React components with separate WebGL contexts. Use one `createInkScene()` and add a thousand instances. Fill rate, resolution, texture memory and surrounding application work still limit real devices; desktop CPU throttling is not a substitute for testing a physical low-end phone.
+## Why a standalone library?
 
-## Verification site brief
+The compiler needs to join outlines, change the number of strokes and decide which stroke reaches a shared pixel first. [Tegaki 1.1.0's plugin interface](https://github.com/gkurt/tegaki/blob/32654a4cfb0fa6a2873264cf693316acd59d1627/packages/renderer/src/core/types.ts#L376-L414) works on strokes that already exist. A custom painter would still need the compiler. It's simpler to let another timeline [drive the player's position](recipes.md).
 
-Audience: Arabic readers, font designers, and developers deciding whether the inferred motion is acceptable. Primary job: enable inspection, not sell a claim. First action: choose a font and scrub the playhead. Next: zoom into a stroke, compare its centerline with the original outline, inspect diagnostics, and run the shared-scene benchmark.
+React, Vue, Solid, Svelte and Angular manage their own HTML and use `bindInk`. The custom element manages a private shadow tree and calls `mountInk`. The Angular entry includes partial Ivy metadata for Angular's linker. Importing the core registers no tags and loads no framework or animation engine.
 
-Visual direction: a working typography inspector, using Accelerate's paper, ink and blue palette. Real font specimens are the visual content. The font list, playhead, zoom and geometry overlays take priority over branding. The site is standalone; it does not alter Accelerate's application primitives or quote flow.
-
-| Claim                                   | Evidence                                                       | Limit                                                                |
-| --------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------- |
-| 57 current Google Fonts Arabic families | Pinned catalog metadata and repository revision                | Snapshot date, not an evergreen count                                |
-| One inference algorithm                 | Shared compiler source; no family/glyph-name branches          | A heuristic does not imply universal calligraphic correctness        |
-| Final ink coverage                      | Per-font/file/axis reports and pixel checks                    | Does not validate pen order                                          |
-| Framework integrations work             | Real compiled examples, lifecycle and browser checks           | Tested framework versions are recorded, not every historical release |
-| Shared-scene performance                | Reproducible benchmark with dimensions, DPR and instance count | Hardware-specific measurements, no blanket low-end claim             |
-
-## Framework boundaries in 0.4
-
-React, Vue, Solid, Svelte and Angular own their own markup and bind it through `bindInk`. The Web Component owns a shadow subtree, uses `mountInk` and exposes a fallback slot. Each adapter maps its host's update and disposal rules onto the same runtime. Angular ships partial Ivy metadata in its optional subpath; the demo runs the linker at build time. There is no Angular compiler, framework generator or automatic custom element registration in the main entry. Next.js, Nuxt, SvelteKit and SolidStart use the corresponding framework adapter rather than a second wrapper.
+[What the tests show](verification.md) · [Report a problem](https://github.com/fawaz-alesayi/arabic-ink/issues/new)

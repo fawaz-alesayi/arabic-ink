@@ -1,0 +1,259 @@
+<section class="try" id="inspector" aria-labelledby="preview-title">
+  <div class="chapter">
+    <h1 id="preview-title">Preview a font</h1>
+    <p>
+      Pick a font and press Replay. Use the arrows to step through the strokes.
+    </p>
+  </div>
+  <div class="workbench" role="group" aria-label="Font animation inspector">
+    <aside class="library">
+      <div class="library-heading">
+        <h2>Google Fonts</h2>
+        <span id="font-count">57</span>
+      </div>
+      <label for="font-search" class="sr-only">Search font families</label
+      ><input
+        id="font-search"
+        type="search"
+        placeholder="Find a font…"
+        autocomplete="off"
+      />
+      <div id="font-list" class="font-list" aria-label="Font families"></div>
+      <p class="catalog-date" id="catalog-date">Loading catalog…</p>
+    </aside>
+    <div class="inspector-main">
+      <div class="font-heading">
+        <div>
+          <p class="eyebrow">Typeface</p>
+          <h2 id="font-name">Amiri</h2>
+          <p id="font-meta" class="muted">Loading font data…</p>
+        </div>
+        <a id="font-source" target="_blank" rel="noreferrer">Font source ↗</a>
+      </div>
+      <div class="sample-controls">
+        <label
+          >Sample<select id="sample">
+            <option value="specimen">Arabic sentences</option>
+            <optgroup label="Lam and alif">
+              <option value="lam">سلام · Continue into the lam</option>
+              <option value="lam-lifted">سلام · Lift before the lam</option>
+              <option value="lam-isolated">لا · On its own</option>
+            </optgroup>
+            <optgroup label="Compare the same word">
+              <option value="joins">نكتب · Joined strokes</option>
+              <option value="joins-lifted">نكتب · Lift before the arm</option>
+              <option value="joins-early">نكتب · Earlier dots</option>
+              <option value="joins-glyph">نكتب · Letter by letter</option>
+            </optgroup>
+            <option value="forms">Letter positions</option>
+            <option value="extended">
+              Marks, ligatures & extended letters
+            </option>
+          </select></label
+        ><label id="form-page-label" hidden
+          >Letter group<select id="form-page"></select></label
+        ><label
+          >Zoom<select id="zoom">
+            <option value="1">Fit</option>
+            <option value="1.5">150%</option>
+            <option value="2">200%</option>
+            <option value="4">400%</option>
+            <option value="8">800%</option>
+          </select></label
+        >
+      </div>
+      <div id="status" class="load-status" role="status" aria-live="polite">
+        Loading sample…
+      </div>
+      <div
+        class="viewport"
+        id="viewport"
+        tabindex="0"
+        aria-label="Scrollable font specimen. Use zoom to inspect strokes."
+      >
+        <div class="stage" id="stage">
+          <svg id="outline-layer" aria-hidden="true"></svg
+          ><canvas id="ink-canvas" aria-hidden="true"></canvas
+          ><svg id="path-layer" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <p id="accessible-specimen" class="sr-only" lang="ar" dir="rtl"></p>
+      <div class="playhead">
+        <div class="playhead-top">
+          <div class="transport">
+            <button id="replay" class="primary" type="button">↻ Replay</button
+            ><button id="play" type="button">Play</button
+            ><button
+              id="previous-stroke"
+              type="button"
+              aria-label="Previous stroke"
+            >
+              ←</button
+            ><button id="next-stroke" type="button" aria-label="Next stroke">
+              →
+            </button>
+          </div>
+          <output id="progress-label" for="progress" aria-live="off"
+            >45.00%</output
+          >
+        </div>
+        <label for="progress" class="sr-only">Animation progress</label
+        ><input
+          id="progress"
+          type="range"
+          min="0"
+          max="100"
+          step="0.01"
+          value="45"
+        />
+        <div class="playhead-bottom">
+          <span id="stroke-info">Finding the first stroke…</span
+          ><label
+            >Speed<select id="speed">
+              <option value="0.25">¼×</option>
+              <option value="0.5">½×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select></label
+          >
+        </div>
+      </div>
+      <div class="overlays">
+        <label
+          ><input id="show-outlines" type="checkbox" checked /> Original
+          outline</label
+        ><label><input id="show-paths" type="checkbox" /> Stroke paths</label
+        ><label
+          ><input id="show-pen" type="checkbox" checked /> Pen position</label
+        ><span class="legend"
+          ><i class="body-dot"></i>Body <i class="mark-dot"></i>Mark</span
+        >
+      </div>
+      <details class="diagnostics">
+        <summary>
+          Font details and files <span id="diagnostic-count"></span>
+        </summary>
+        <div id="diagnostic-body"></div>
+        <div class="data-links">
+          <a id="program-link" target="_blank" rel="noreferrer"
+            >Animation JSON ↗</a
+          ><a id="debug-link" target="_blank" rel="noreferrer">Stroke data ↗</a
+          ><a id="outline-link" target="_blank" rel="noreferrer"
+            >Original SVG ↗</a
+          ><a id="report-link" target="_blank" rel="noreferrer"
+            >Font test results ↗</a
+          ><a id="license-link" target="_blank" rel="noreferrer"
+            >Font license ↗</a
+          >
+        </div>
+      </details>
+    </div>
+  </div>
+  <div class="notes">
+    <p>
+      <strong>Watch the dot over ن.</strong> Choose Amiri and
+      <bdi lang="ar">نكتب</bdi>. Switch from “Joined strokes” to “Earlier dots”.
+      The dot now appears before the pen returns to finish ك.
+    </p>
+    <p>
+      A font gives us the shape of each letter. We estimate the order of the
+      strokes, so overlaps and flourishes can lead the pen astray.
+      <a
+        href="https://github.com/fawaz-alesayi/arabic-ink/blob/main/docs/motion.md"
+        >Handwriting study ↗</a
+      >
+    </p>
+  </div>
+</section>
+<section class="benchmark-section" id="performance">
+  <div class="section-title">
+    <div>
+      <h2>Test playback speed</h2>
+      <p>
+        Choose how many copies of this phrase to play at once. The test takes
+        eight seconds.
+      </p>
+    </div>
+    <div class="benchmark-controls">
+      <label
+        >Copies<select id="instances">
+          <option>64</option>
+          <option>256</option>
+          <option selected>1024</option>
+          <option>4096</option>
+        </select></label
+      ><button id="run-benchmark" type="button" class="primary">
+        Run test
+      </button>
+    </div>
+  </div>
+  <canvas
+    id="benchmark-canvas"
+    hidden
+    aria-label="Concurrent animation benchmark preview"
+    role="img"
+  ></canvas
+  ><output id="benchmark-result" class="benchmark-result" aria-live="polite"
+    >Choose how many copies to play.</output
+  >
+  <p class="muted small">
+    Lower frame times mean smoother playback. These copies sit in a grid, so
+    large or overlapping animations may run more slowly.
+  </p>
+</section>
+<section id="how" class="guide">
+  <h2>Using your own text</h2>
+  <div>
+    <details>
+      <summary>How do I move the dots earlier?</summary>
+      <p>
+        By default, the pen dots each group of joined letters when it finishes
+        the group. Add <code>--mark-timing stroke</code> to the command to dot a
+        letter at the first lift after reaching it. Use
+        <code>--mark-timing word</code> to wait until the end of the word.
+      </p>
+    </details>
+    <details>
+      <summary>Can I change how the pen writes ل?</summary>
+      <p>
+        In <bdi lang="ar">سلام</bdi>, <code>--pen-style flowing</code> follows
+        the join up the lam and back down. Try
+        <code>--pen-style lifted</code> to start the lam from the top. Some
+        fonts give the same result both ways.
+      </p>
+    </details>
+    <details>
+      <summary>Can I use my own font?</summary>
+      <p>
+        Use the <a href="/#start">command in the setup example</a> on your
+        computer. Choose a licensed TTF, OTF, TTC, WOFF or WOFF2 file with all
+        the letters you need. For color fonts, only the base outlines appear.
+      </p>
+    </details>
+    <details>
+      <summary>Will the text wrap on a phone?</summary>
+      <p>
+        The lettering scales down, but line breaks stay where you put them. Use
+        ordinary HTML for paragraphs that need to wrap or text a visitor can
+        edit.
+      </p>
+    </details>
+    <details>
+      <summary>Why does my heading look blurry?</summary>
+      <p>
+        The animation uses a fixed-size image. For a 128 px heading on a 2×
+        screen, start with <code>--resolution 256</code>. Increase it for larger
+        headings and check the result at the size readers will see.
+      </p>
+    </details>
+    <details>
+      <summary>What did the font tests check?</summary>
+      <p>
+        We ran <span id="glyphs-stat"></span> checks across
+        <span id="families-stat">57</span> font families and
+        <span id="cases-stat"></span> settings. We checked whether every part of
+        each letter appears, not whether the pen moves like a writer’s hand.
+      </p>
+    </details>
+  </div>
+</section>

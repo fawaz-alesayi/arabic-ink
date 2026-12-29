@@ -30,8 +30,7 @@
     "README.ar.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
-    "docs",
-    "CONTRIBUTING.md"
+    "docs"
   ],
   "scripts": {
     "test": "bun test ./tests",
@@ -39,12 +38,13 @@
     "catalog:sync": "bun scripts/catalog-sync.ts",
     "catalog:compile": "bun scripts/catalog-compile.ts",
     "build": "bun scripts/build.ts",
-    "dev": "bun run build && bun scripts/prepare-examples.ts && bun run --bun vite --host 127.0.0.1 --port 4333",
-    "site:build": "bun run build && bun scripts/prepare-examples.ts && bun run --bun vite build && bun scripts/verify-site.ts",
+    "dev": "bun run build && bun run site:ink && bun run --bun astro dev --config astro.config.ts",
+    "site:ink": "bun scripts/prepare-examples.ts && bun scripts/prepare-site.ts",
+    "site:build": "bun run build && bun run site:ink && bun run --bun astro build --config astro.config.ts && bun scripts/verify-site.ts",
     "check": "bun run build && bun run typecheck && bun test ./tests",
     "test:browser": "bun scripts/browser-tests.ts",
     "prepack": "bun run check",
-    "format": "bun run --bun prettier --write src scripts tests site/src site/examples docs README.md README.ar.md package.json tsconfig*.json vite.config.ts",
+    "format": "bun run --bun prettier --write src scripts tests site/src site/examples docs README.md README.ar.md package.json tsconfig*.json vite.config.ts astro.config.ts",
     "catalog:restore": "bun scripts/catalog-restore.ts",
     "test:package": "bun scripts/package-smoke.ts"
   },
@@ -61,6 +61,7 @@
     "@vitejs/plugin-react": "^6.1.1",
     "@vitejs/plugin-vue": "^6.0.8",
     "animejs": "^4.5.0",
+    "astro": "^7.5.3",
     "gsap": "^3.15.0",
     "motion": "^13.2.0",
     "prettier": "3.6.2",
@@ -70,7 +71,7 @@
     "solid-js": "^1.9.15",
     "svelte": "^5.57.0",
     "typescript": "6.0.3",
-    "vite": "^8.3.0",
+    "vite": "^8.4.6",
     "vite-plugin-solid": "^2.11.14",
     "vue": "^3.5.42"
   },

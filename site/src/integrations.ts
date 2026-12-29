@@ -1,6 +1,4 @@
 import { t, arabic } from "./language";
-import "./style.css";
-import "./integrations.css";
 import {
   loadInk,
   mountInk,
@@ -48,7 +46,7 @@ for (const framework of Object.keys(imports) as Framework[]) {
   const card = document.createElement("article");
   card.className = "framework-card";
   card.dataset.framework = framework;
-  card.innerHTML = `<div class="framework-card-title"><h3>${labels[framework]}</h3><span class="framework-status">${t("Loading…", "نحمّل المثال…")}</span></div><div class="framework-surface"></div><div class="framework-actions"><button type="button" data-action="replay">${t("Replay", "أعد العرض")}</button><button type="button" data-action="swap">${t("Replace asset", "غيّر النص")}</button><button type="button" data-action="mount">${t("Unmount", "أزل المكوّن")}</button></div><label class="sr-only" for="progress-${framework}">${labels[framework]} ${t("progress", "موضع العرض")}</label><input id="progress-${framework}" type="range" min="0" max="100" step="0.1" value="100"/><p class="small muted"></p>`;
+  card.innerHTML = `<div class="framework-card-title"><h3>${labels[framework]}</h3><span class="framework-status">${t("Loading…", "نحمّل المثال…")}</span></div><div class="framework-surface"></div><div class="framework-actions"><button type="button" data-action="replay">${t("Replay", "أعد العرض")}</button><button type="button" data-action="swap">${t("Change text", "غيّر النص")}</button><button type="button" data-action="mount">${t("Remove", "أزل المكوّن")}</button></div><label class="sr-only" for="progress-${framework}">${labels[framework]} ${t("progress", "موضع العرض")}</label><input id="progress-${framework}" type="range" min="0" max="100" step="0.1" value="100"/><p class="small muted"></p>`;
   target.append(card);
   const host = card.querySelector<HTMLElement>(".framework-surface")!,
     status = card.querySelector<HTMLElement>(".framework-status")!,
@@ -61,7 +59,7 @@ for (const framework of Object.keys(imports) as Framework[]) {
     controller = c;
     const record = examples.get(framework);
     if (record) record.controller = c;
-    status.textContent = t("Mounted", "جاهز");
+    status.textContent = t("Ready", "جاهز");
     slider.value = `${c.progress * 100}`;
   };
   const mount = () => {
@@ -74,36 +72,19 @@ for (const framework of Object.keys(imports) as Framework[]) {
     });
   };
   mount();
-  card.querySelector<HTMLElement>("p")!.textContent =
-    framework === "angular"
-      ? t(
-          "The standalone Angular component binds the canvas after rendering.",
-          "يعرض مكوّن Angular النص أولًا، ثم يشغّل الحركة في المتصفح.",
-        )
-      : framework === "element"
-        ? t(
-            "Use <arabic-ink> in HTML or a framework that supports custom elements.",
-            "استخدم <arabic-ink> في صفحة HTML أو مع أي إطار يدعم عناصر الويب المخصّصة.",
-          )
-        : framework === "react"
-          ? t(
-              "React Strict Mode mounts the component twice to check cleanup.",
-              "يتحقق React في الوضع الصارم من تحرير الموارد عند إزالة المكوّن.",
-            )
-          : framework === "solid"
-            ? t(
-                "The Solid component updates when its asset changes.",
-                "يحدّث Solid العرض عند تغيير ملف الحركة.",
-              )
-            : framework === "svelte"
-              ? t(
-                  "A Svelte attachment updates the animation and cleans up on removal.",
-                  "يحدّث Svelte الحركة ويحرّر الموارد عند إزالة المكوّن.",
-                )
-              : t(
-                  "The Vue component watches for a new asset and updates the canvas.",
-                  "يراقب مكوّن Vue ملف الحركة ويحدّث العرض عند تغييره.",
-                );
+  const guide = document.createElement("a");
+  const section =
+    framework === "element"
+      ? "web-component"
+      : framework === "svelte"
+        ? "svelte-5"
+        : framework;
+  guide.href = `https://github.com/fawaz-alesayi/arabic-ink/blob/main/docs/frameworks.md#${section}`;
+  guide.textContent = t(
+    `See the ${labels[framework]} code ↗`,
+    `شفرة المثال في ${labels[framework]} ↖`,
+  );
+  card.querySelector("p")!.append(guide);
   slider.addEventListener("input", () =>
     controller?.seek(Number(slider.value) / 100),
   );
@@ -130,16 +111,16 @@ for (const framework of Object.keys(imports) as Framework[]) {
         instance = undefined;
         controller = undefined;
         examples.delete(framework);
-        status.textContent = t("Unmounted", "أزلت المكوّن");
+        status.textContent = t("Removed", "أُزيل المكوّن");
         host.replaceChildren();
         (event.currentTarget as HTMLElement).textContent = t(
-          "Mount",
-          "أضف المكوّن",
+          "Restore",
+          "أعِد المكوّن",
         );
       } else {
         mount();
         (event.currentTarget as HTMLElement).textContent = t(
-          "Unmount",
+          "Remove",
           "أزل المكوّن",
         );
       }
@@ -194,8 +175,8 @@ document
         pauseRecipe = () => r.animation.pause();
       }
       recipeStatus.textContent = arabic
-        ? `يعمل الآن مع ${button.textContent!.replace("شغّل مع ", "")}.`
-        : `Playing with ${button.textContent!.replace("Play with ", "")}.`;
+        ? `يعمل الآن مع ${button.textContent!}.`
+        : `Playing with ${button.textContent!}.`;
       let frame = 0,
         alive = true;
       const previousDispose = disposeRecipe;
@@ -227,7 +208,10 @@ progress.addEventListener("input", () => {
   disposeRecipe?.();
   disposeRecipe = undefined;
   recipeView.controller.seek(Number(progress.value) / 100);
-  recipeStatus.textContent = t("Manual scrub.", "أنت تتحكم في موضع العرض.");
+  recipeStatus.textContent = t(
+    "Drag to move the pen.",
+    "حرّك المؤشّر لتتبع القلم.",
+  );
 });
 window.addEventListener("pagehide", (event) => {
   if (event.persisted) return;

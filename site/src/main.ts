@@ -1,6 +1,4 @@
 import { arabic, t, syncLanguage } from "./language";
-import "./style.css";
-import "./demo";
 import {
   createInkScene,
   loadInk,
@@ -221,8 +219,8 @@ function diagnostics() {
   );
   p(
     t(
-      "Coverage counts the ink that was assigned to a stroke. A full score doesn’t guarantee natural pen movement.",
-      "نسبة التغطية تبيّن مقدار ما ترسمه المسارات من الشكل الأصلي، ولا تعني أن حركة القلم طبيعية.",
+      "100% means every part of the letter appears. Watch the replay to judge the order of the strokes.",
+      "تعني التغطية الكاملة أنّ الحروف تظهر بكلّ أجزائها. أمّا ترتيب رسمها فتبيّنه الإعادة.",
     ),
   );
   const issues: Record<string, string> = {
@@ -238,8 +236,8 @@ function diagnostics() {
   if (!grouped.size)
     p(
       t(
-        "The compiler found no missing characters or other issues in this sample.",
-        "لم نرصد أي حروف ناقصة أو مشكلات أخرى في هذا النص.",
+        "No missing characters or other warnings.",
+        "لا حروف ناقصة ولا تنبيهات أخرى.",
       ),
     );
   else

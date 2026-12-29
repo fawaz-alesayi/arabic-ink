@@ -1,0 +1,18 @@
+---
+import Tool from "../../components/Tool.astro";
+import "../../integrations.css";
+import html from "../../bodies/integrations.ar.html?raw";
+---
+
+<Tool
+  locale="ar"
+  path="/integrations.html"
+  main="integration-main"
+  title="أمثلة الاستخدام | Arabic Ink"
+  description="جرّب الكتابة العربية مع React وSolid وSvelte وVue وAngular، وزامنها مع عناصر الصفحة."
+  html={html}
+>
+  <script>
+    import "../../integrations";
+  </script>
+</Tool>

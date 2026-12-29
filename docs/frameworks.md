@@ -1,6 +1,60 @@
-# Framework integration
+# Add Arabic Ink to your app
 
-Load assets once, outside the repeated component tree. Unless loading by URL, these examples assume `asset: InkAsset` is already available. Keep a readable text fallback while loading. The included adapters are tested with React 19.3, Solid 1.9.15, Svelte 5.57 Vue 3.5.42 and Angular 22.3.4; this is not a claim about every past or future version.
+[Try all six players](https://ink.accelerate.sa/integrations) · [Prepare your text](../README.md#quick-start) · [Control playback](recipes.md)
+
+Start with `hello.json` and `hello.png` in the same public folder. If your browser can open `/hello.json`, you're ready to use the examples below.
+
+| I use…                                              | Start here                                                                                          |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| HTML, Astro or a framework that accepts custom tags | [Web Component](#web-component)                                                                     |
+| A client-rendered app                               | [React](#react) · [Vue](#vue) · [Svelte 5](#svelte-5) · [Solid](#solid) · [Angular](#angular)       |
+| A server-rendered app                               | [Next.js](#nextjs-app-router) · [Nuxt](#nuxt) · [SvelteKit](#sveltekit) · [SolidStart](#solidstart) |
+
+## Web Component
+
+This is the shortest path. The tag loads the files for you. In Astro, paste the following into your page. The script runs in the browser; you don't need a framework component.
+
+```html
+<arabic-ink src="/hello.json" duration="3000" lang="ar" dir="rtl">
+  نكتب بالعربية
+</arabic-ink>
+<script>
+  import { defineArabicInk } from "arabic-ink/element";
+  defineArabicInk();
+</script>
+```
+
+In plain HTML, put the registration code in a JavaScript module that your bundler processes. See the [Vite example](../README.md#quick-start). Call `defineArabicInk()` once. Repeating it is harmless.
+
+**Keep the words inside the tag.** Readers see them before the animation loads and if it fails. Once the canvas is ready, screen readers get the text from the JSON, so the two strings should match.
+
+| Want to…                   | What to do                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------ |
+| Play for three seconds     | Set `duration="3000"`. The player respects reduced motion.                                       |
+| Repeat                     | Add `loop`. To turn it off, remove the attribute; `loop="false"` still counts as present.        |
+| Pause halfway              | Set `progress="0.5"`. Remove it to restart playback.                                             |
+| Change phrases             | Change the words and `src` together. The element cancels the old request.                        |
+| Reuse a file you've loaded | Set `element.asset` to the result of `loadInk`. Set it to `undefined` to use `src` again.        |
+| Get the controls           | Read `element.controller` or listen for `ink-ready`. The event's `detail` is the new controller. |
+| Handle a failure           | Listen for `ink-error` and inspect `event.detail`.                                               |
+
+Changing `duration` or `loop` rebuilds the player without downloading the files again. Don't keep using an old controller after a change. Removing the tag releases the player. Putting it back loads it again.
+
+Lit and Preact can pass string attributes. In Alpine, bind the URL with `x-bind:src`. In HTMX, register the tag on the outer page so it works in swapped fragments too. For Qwik, register it in browser code. The [application checks](verification.md) covered Qwik's DOM renderer, not Qwik City or resumability.
+
+## Load a phrase for a component
+
+The next five examples take an `asset`: the text and decoded image returned by `loadInk`. Load it in your browser entry module or a parent component, then pass it to the example as a prop or input.
+
+```js
+import { loadInk } from "arabic-ink";
+
+const asset = await loadInk("/hello.json");
+```
+
+Load once if several components use the same phrase. If your page starts on the server, [keep the words on screen while loading](#server-rendering-and-hydration).
+
+The first four examples show a finished phrase with a Play button. Press it to write the phrase again. Remove `autoplay: false` if you want the pen to start on its own.
 
 ## React
 
@@ -12,21 +66,73 @@ import { useRef } from "react";
 export function Heading({ asset }: { asset: InkAsset }) {
   const player = useRef<InkController | undefined>(undefined);
   return (
-    <ArabicInk
-      asset={asset}
-      options={{
-        autoplay: false,
-        onReady: (controller) => {
-          player.current = controller;
-        },
-        onError: (error) => console.warn(error.message),
-      }}
-    />
+    <>
+      <ArabicInk
+        asset={asset}
+        options={{
+          autoplay: false,
+          onReady: (controller) => {
+            player.current = controller;
+          },
+          onError: (error) => console.warn(error.message),
+        }}
+      />
+      <button type="button" onClick={() => player.current?.play()}>
+        Play
+      </button>
+    </>
   );
 }
 ```
 
-`useArabicInk(canvasRef, fallbackRef, asset, options)` binds your own markup. `options.progress` is controlled: changing it seeks and pauses playback. The component renders ordinary text during SSR and cleans up under React Strict Mode. Do not replace its internal children.
+For custom markup, pass your own refs to `useArabicInk(canvasRef, fallbackRef, asset, options)`. For a slider, set `options.progress` to a number from 0 to 1. Each update pauses playback at that point.
+
+## Vue
+
+```vue
+<script setup lang="ts">
+import { ArabicInk } from "arabic-ink/vue";
+import type { InkAsset, InkController } from "arabic-ink";
+import { shallowRef } from "vue";
+defineProps<{ asset: InkAsset }>();
+const player = shallowRef<InkController>();
+const options = {
+  autoplay: false,
+  onReady: (c: InkController) => {
+    player.value = c;
+  },
+};
+</script>
+
+<template>
+  <ArabicInk :asset="asset" :options="options" />
+  <button @click="player?.play()">Play</button>
+</template>
+```
+
+For your own markup, call `useArabicInk(canvasRef, fallbackRef, assetGetter, optionsGetter)`. To change a phrase or its settings, replace the object that the getter returns. A change inside a plain object may go unnoticed.
+
+## Svelte 5
+
+```svelte
+<script lang="ts">
+  import { attachArabicInk } from 'arabic-ink/svelte';
+  import type { InkAsset, InkController } from 'arabic-ink';
+  let { asset }: { asset: InkAsset } = $props();
+  let player: InkController | undefined;
+</script>
+
+<div {@attach attachArabicInk({ asset, options: {
+  autoplay: false,
+  onReady: controller => { player = controller; },
+}})}>
+  <span data-ink-fallback dir="auto">{asset.program.text}</span>
+  <canvas data-ink-canvas hidden aria-hidden="true"></canvas>
+</div>
+<button onclick={() => player?.play()}>Play</button>
+```
+
+The attachment looks for both `data-ink-fallback` and `data-ink-canvas`. It runs in the browser and cleans up when its inputs change or its host disappears. Older code can keep using the `use:arabicInk` action.
 
 ## Solid
 
@@ -55,64 +161,11 @@ export function Heading(props: { asset: InkAsset }) {
 }
 ```
 
-Create the primitive under a component owner. Its accessors react to asset/options replacement. For per-frame control, call the returned controller rather than replacing the options object every frame.
-
-## Svelte 5
-
-```svelte
-<script lang="ts">
-  import { attachArabicInk } from 'arabic-ink/svelte';
-  import type { InkAsset, InkController } from 'arabic-ink';
-  let { asset }: { asset: InkAsset } = $props();
-  let player: InkController | undefined;
-</script>
-
-<div {@attach attachArabicInk({ asset, options: {
-  autoplay: false,
-  onReady: controller => { player = controller; },
-}})}>
-  <span data-ink-fallback dir="auto">{asset.program.text}</span>
-  <canvas data-ink-canvas hidden aria-hidden="true"></canvas>
-</div>
-<button onclick={() => player?.play()}>Play</button>
-```
-
-The attachment releases its binding on update and removal. The original `use:arabicInk` action remains available for existing projects. Use the controller for continuous scrubbing instead of changing the attachment parameters on every frame. The attachment doesn't run during SSR.
-
-## Vue
-
-```vue
-<script setup lang="ts">
-import { ArabicInk } from "arabic-ink/vue";
-import type { InkAsset, InkController } from "arabic-ink";
-import { shallowRef } from "vue";
-defineProps<{ asset: InkAsset }>();
-const player = shallowRef<InkController>();
-const options = {
-  autoplay: false,
-  onReady: (c: InkController) => {
-    player.value = c;
-  },
-};
-</script>
-
-<template>
-  <ArabicInk :asset="asset" :options="options" />
-  <button @click="player?.play()">Play</button>
-</template>
-```
-
-`useArabicInk(canvasRef, fallbackRef, assetGetter, optionsGetter)` is available for custom markup. Replace a referenced asset/options object to rebind. Mutating a plain options object in place is not a reactive update contract.
-
-## Cleanup and scale
-
-Every adapter owns a scene for its component. This is convenient for a few headings, not thousands of DOM nodes. For massive concurrency, render one canvas and bind `createInkScene` to your framework's mount/unmount lifecycle. Share assets and add multiple scene instances.
-
-If you use an external animation recipe, dispose that recipe **before** destroying its controller or unmounting the component. The framework adapter cannot automatically discover and cancel third-party timelines you created elsewhere.
+Call `createArabicInk` inside the component so Solid can release the player when the component goes away. `player()` returns the current controller after the canvas is ready.
 
 ## Angular
 
-Use the standalone component in an Angular 22.3.4 app. The Angular CLI links the partial Ivy component during the application build. The selector is deliberately different from the optional custom element; no schema override or custom-element registration is needed.
+Add the standalone component to `imports`. Use `<arabic-ink-player>`, not the custom tag `<arabic-ink>`. No custom element registration or schema override is needed.
 
 ```ts
 import { Component, input } from "@angular/core";
@@ -133,36 +186,15 @@ export class Heading {
 }
 ```
 
-The component renders the source text and a hidden canvas. An Angular render effect creates the player in the browser, cleans up on replacement and releases it on destruction. Pass stable options, and use `onReady` to capture a controller for per-frame changes.
-
-## Web Component
-
-For ordinary HTML or Astro, put the markup in your page and the registration in a bundled browser script. An Astro page can use this directly without a framework island:
-
-```html
-<arabic-ink src="/hello.json" duration="3000" lang="ar" dir="rtl">
-  نكتب بالعربية
-</arabic-ink>
-<script>
-  import { defineArabicInk } from "arabic-ink/element";
-  defineArabicInk();
-</script>
-```
-
-The function registers once and does nothing on the server. The element keeps framework-owned children intact. It displays them through a slot while loading and after errors, then shows a canvas with an accessible copy of the compiled text. Set the child text to match the file. Changing `src` cancels the old request. Removing the element also destroys its scene. Reinsertion loads it again.
-
-- `duration` is in milliseconds; `loop` is a boolean attribute (remove it to turn looping off). Autoplay honors reduced motion.
-- `progress` from 0 to 1 pauses playback and seeks. Removing it restarts playback. Changing duration or loop recreates the player without refetching.
-- Set the JavaScript property `element.asset` to share a decoded asset instead of fetching it again. Set it to `undefined` to resume using `src`.
-- Listen for `ink-ready` (controller in `event.detail`) or `ink-error` (error in `event.detail`). Read `element.controller` for an already-mounted element. A replaced controller must not be reused.
-
-Lit and Preact can render the tag with string attributes. In Alpine use `x-bind:src`. With HTMX register once in the outer page, not in each fragment. In Qwik register in browser code; the compatibility check used Qwik's DOM renderer, not Qwik City or resumability.
+This example starts automatically. Angular renders the words first and creates the player in the browser. Keep `options` stable and use `onReady` if you need controls. The Angular CLI links the component during the build.
 
 ## Server rendering and hydration
 
-Don't decode textures on the server. Render the same text in the server response and the initial browser render. Load the asset after mounting. Keep the fallback if loading fails. A URL and text are enough to cross the server/client boundary.
+The reader should see the heading even before JavaScript runs. Send the text and the file URL from the server. Render the same text on the first browser pass, then call `loadInk` after the component mounts. If it fails, keep the text. If the reader leaves early, cancel the request.
 
 ### Next.js App Router
+
+Put the loading code in a client component. The initial heading is still present in the server response.
 
 ```jsx
 "use client";
@@ -188,6 +220,8 @@ export default function Heading() {
 ```
 
 ### Nuxt
+
+Use `onMounted` for the download. A shallow ref holds the asset without making every pixel reactive.
 
 ```vue
 <script setup>
@@ -215,6 +249,8 @@ onBeforeUnmount(() => request.abort());
 
 ### SvelteKit
 
+Run the attachment only after the file is ready. The `else` branch supplies the initial heading.
+
 ```svelte
 <script>
   import { onMount } from "svelte";
@@ -241,7 +277,7 @@ onBeforeUnmount(() => request.abort());
 
 ### SolidStart
 
-Use the Solid `Heading` above as a child, so the canvas refs exist when the primitive mounts.
+Save the [Solid example](#solid) as `Heading.tsx` next to the page. Mount it once the asset is ready so the canvas exists when the player starts.
 
 ```jsx
 import { createSignal, onCleanup, onMount, Show } from "solid-js";
@@ -266,3 +302,11 @@ export default function Page() {
   );
 }
 ```
+
+## Cleanup and scale
+
+- The components release their players on removal. If you added a [timeline](recipes.md), dispose it **before** the component goes away.
+- For continuous scrubbing, call `controller.seek` rather than rebuilding the player every frame.
+- A few headings can each have their own canvas. For a wall of repeated words, [share one canvas](api.md#many-copies-on-one-canvas).
+
+See the [version-by-version test record](verification.md) for the combinations we tried.

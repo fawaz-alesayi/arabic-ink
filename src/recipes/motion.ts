@@ -15,7 +15,9 @@ export function motionInk(
   if (options.paused) animation.pause();
   const unobserve = observeMotion(
     controller,
-    () => animation.pause(),
+    // A paused Motion animation still reports its first frame later, which would
+    // rewind the finished text to blank. Completing it leaves nothing pending.
+    () => animation.complete(),
     options.ignoreReducedMotion,
   );
   return {

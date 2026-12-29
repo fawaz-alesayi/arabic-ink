@@ -1,0 +1,53 @@
+---
+import "../fonts.css";
+interface Props {
+  locale: "en" | "ar";
+  title: string;
+  description: string;
+  path: string;
+  theme?: string;
+  legacy?: boolean;
+}
+const { locale, title, description, path, theme = "#f7f5ed", legacy } = Astro.props;
+const origin = "https://ink.accelerate.sa";
+const ar = locale === "ar";
+---
+
+<!doctype html>
+<html lang={locale} dir={ar ? "rtl" : "ltr"}>
+  <head>
+    <meta charset="utf-8" />
+    {
+      /* The font inspector used to live on the home page. Links in published READMEs still point here. */
+      legacy && (
+        <script
+          is:inline
+          set:html={`if(/[?&](font|sample)=/.test(location.search)||/^#(inspector|performance|how)$/.test(location.hash))location.replace("${ar ? "/ar" : ""}/fonts.html"+location.search+location.hash)`}
+        />
+      )
+    }
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={theme} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={`${origin}${ar ? "/ar" : ""}${path}`} />
+    <link rel="alternate" hreflang="en" href={origin + path} />
+    <link rel="alternate" hreflang="ar" href={`${origin}/ar${path}`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={`${origin}${ar ? "/ar" : ""}${path}`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={`${origin}/${ar ? "og-ar" : "og"}.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="preload"
+      href={`/fonts/alyamama-${ar ? "arabic" : "latin"}.woff2`}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <slot name="head" />
+  </head>
+  <body><slot /></body>
+</html>

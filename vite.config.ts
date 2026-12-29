@@ -7,8 +7,18 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import solid from "vite-plugin-solid";
 import { resolve } from "node:path";
 export default defineConfig({
-  root: "site",
+  // Shared by the Astro site, its framework examples and the browser checks.
   plugins: [
+    // package.json marks the library free of side effects. The site’s own
+    // entry scripts are nothing but side effects, so keep them.
+    {
+      name: "keep-site-scripts",
+      transform(_, id) {
+        if (id.startsWith(resolve("site/src")) && /\.ts(\?|$)/.test(id))
+          return { moduleSideEffects: true };
+        return undefined;
+      },
+    },
     // The demo, unlike an Angular CLI app, must run the Angular linker itself.
     {
       name: "link-angular",
@@ -75,22 +85,5 @@ export default defineConfig({
       "animejs",
     ],
   },
-  server: {
-    host: "127.0.0.1",
-    port: 4333,
-    strictPort: true,
-    fs: { allow: [resolve(".")] },
-  },
-  build: {
-    outDir: "dist",
-    sourcemap: false,
-    rollupOptions: {
-      input: {
-        main: resolve("site/index.html"),
-        arabic: resolve("site/ar/index.html"),
-        arabicExamples: resolve("site/ar/integrations.html"),
-        integrations: resolve("site/integrations.html"),
-      },
-    },
-  },
+  server: { strictPort: true, fs: { allow: [resolve(".")] } },
 });

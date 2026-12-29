@@ -1,0 +1,267 @@
+<section aria-labelledby="preview-title" class="try" id="inspector">
+  <div class="chapter">
+    <h1 id="preview-title">جرّب الخطوط</h1>
+    <p>اختر خطًّا واضغط «أعد العرض». تنقّل بالسهمين بين حركات القلم.</p>
+  </div>
+  <div aria-label="معاينة حركة الكتابة" class="workbench" role="group">
+    <aside class="library">
+      <div class="library-heading">
+        <h2>Google Fonts</h2>
+        <span id="font-count">57</span>
+      </div>
+      <label class="sr-only" for="font-search"> ابحث عن خط </label
+      ><input
+        autocomplete="off"
+        id="font-search"
+        placeholder="ابحث باسم الخط…"
+        type="search"
+      />
+      <div aria-label="قائمة الخطوط" class="font-list" id="font-list"></div>
+      <p class="catalog-date" id="catalog-date">نحمّل الخطوط…</p>
+    </aside>
+    <div class="inspector-main">
+      <div class="font-heading">
+        <div>
+          <p class="eyebrow">الخط</p>
+          <h2 id="font-name">Amiri</h2>
+          <p class="muted" id="font-meta">نحمّل تفاصيل الخط…</p>
+        </div>
+        <a id="font-source" rel="noreferrer" target="_blank"> مصدر الخط ↖ </a>
+      </div>
+      <div class="sample-controls">
+        <label>
+          النص
+          <select id="sample">
+            <option value="specimen">جمل عربية</option>
+            <optgroup label="اللام والألف">
+              <option value="lam">سلام · صِل السين باللام</option>
+              <option value="lam-lifted">سلام · ارفع القلم قبل اللام</option>
+              <option value="lam-isolated">لا · اللام والألف وحدهما</option>
+            </optgroup>
+            <optgroup label="طرق كتابة كلمة نكتب">
+              <option value="joins">نكتب · بخط متصل</option>
+              <option value="joins-lifted">
+                نكتب · ارفع القلم قبل ذراع الكاف
+              </option>
+              <option value="joins-early">نكتب · ضع النقاط مبكرًا</option>
+              <option value="joins-glyph">نكتب · حرفًا حرفًا</option>
+            </optgroup>
+            <option value="forms">أشكال الحروف في الكلمة</option>
+            <option value="extended">
+              التشكيل وتركيبات الحروف والحروف الإضافية
+            </option>
+          </select></label
+        ><label hidden="" id="form-page-label">
+          مجموعة الحروف
+          <select id="form-page"></select></label
+        ><label>
+          التكبير
+          <select id="zoom">
+            <option value="1">بحجم الإطار</option>
+            <option value="1.5">150%</option>
+            <option value="2">200%</option>
+            <option value="4">400%</option>
+            <option value="8">800%</option>
+          </select></label
+        >
+      </div>
+      <div aria-live="polite" class="load-status" id="status" role="status">
+        نحمّل النص…
+      </div>
+      <div
+        aria-label="كبّر النص وحرّكه لمعاينة التفاصيل."
+        class="viewport"
+        id="viewport"
+        tabindex="0"
+      >
+        <div class="stage" id="stage">
+          <svg aria-hidden="true" id="outline-layer"></svg
+          ><canvas aria-hidden="true" id="ink-canvas"></canvas
+          ><svg aria-hidden="true" id="path-layer"></svg>
+        </div>
+      </div>
+      <p class="sr-only" dir="rtl" id="accessible-specimen" lang="ar"></p>
+      <div class="playhead">
+        <div class="playhead-top">
+          <div class="transport">
+            <button class="primary" id="replay" type="button">أعد العرض</button
+            ><button id="play" type="button">شغّل</button
+            ><button
+              aria-label="حركة القلم السابقة"
+              id="previous-stroke"
+              type="button"
+            >
+              →</button
+            ><button
+              aria-label="حركة القلم التالية"
+              id="next-stroke"
+              type="button"
+            >
+              ←
+            </button>
+          </div>
+          <output aria-live="off" for="progress" id="progress-label"
+            >45.00%</output
+          >
+        </div>
+        <label class="sr-only" for="progress"> موضع العرض </label
+        ><input
+          id="progress"
+          max="100"
+          min="0"
+          step="0.01"
+          type="range"
+          value="45"
+        />
+        <div class="playhead-bottom">
+          <span id="stroke-info"> معاينة حركة القلم </span
+          ><label>
+            السرعة
+            <select id="speed">
+              <option value="0.25">¼×</option>
+              <option value="0.5">½×</option>
+              <option selected="" value="1">1×</option>
+              <option value="2">2×</option>
+            </select></label
+          >
+        </div>
+      </div>
+      <div class="overlays">
+        <label
+          ><input checked="" id="show-outlines" type="checkbox" /> شكل الخط
+          الأصلي </label
+        ><label><input id="show-paths" type="checkbox" /> مسارات القلم </label
+        ><label
+          ><input checked="" id="show-pen" type="checkbox" /> موضع القلم </label
+        ><span class="legend"
+          ><i class="body-dot"></i> جسم الحرف <i class="mark-dot"></i> النقاط
+          والتشكيل
+        </span>
+      </div>
+      <details class="diagnostics">
+        <summary>
+          تفاصيل الخط وملفاته <span id="diagnostic-count"></span>
+        </summary>
+        <div id="diagnostic-body"></div>
+        <div class="data-links">
+          <a id="program-link" rel="noreferrer" target="_blank">
+            ملف التشغيل JSON ↖ </a
+          ><a id="debug-link" rel="noreferrer" target="_blank">
+            مسارات القلم ↖ </a
+          ><a id="outline-link" rel="noreferrer" target="_blank">
+            الشكل الأصلي SVG ↖ </a
+          ><a id="report-link" rel="noreferrer" target="_blank">
+            تقرير فحص الخط ↖ </a
+          ><a id="license-link" rel="noreferrer" target="_blank">
+            رخصة الخط ↖
+          </a>
+        </div>
+      </details>
+    </div>
+  </div>
+  <div class="notes">
+    <p>
+      <strong>متى تظهر نقطة النون؟</strong> اختر الخطّ الأميري و«نكتب · بخط
+      متصل»، ثم جرّب «نكتب · ضع النقاط مبكرًا». تسبق النقطة هذه المرّة عودة
+      القلم إلى الكاف.
+    </p>
+    <p>
+      يبيّن الخطّ رسم الحرف، ومنه نقدّر كيف جرى به القلم. وقد نخطئ حين تتداخل
+      الحروف أو تكثر الزخارف.
+      <a
+        href="https://github.com/fawaz-alesayi/arabic-ink/blob/main/docs/motion.md"
+        >دراسة حركة اليد ↖</a
+      >
+    </p>
+  </div>
+</section>
+<section class="benchmark-section" id="performance">
+  <div class="section-title">
+    <div>
+      <h2>اختبر سلاسة الكتابة</h2>
+      <p>اختر عدد النسخ التي تريد كتابتها معًا. يستغرق الاختبار ثماني ثوانٍ.</p>
+    </div>
+    <div class="benchmark-controls">
+      <label>
+        عدد النسخ
+        <select id="instances">
+          <option>64</option>
+          <option>256</option>
+          <option selected="">1024</option>
+          <option>4096</option>
+        </select></label
+      ><button class="primary" id="run-benchmark" type="button">
+        ابدأ الاختبار
+      </button>
+    </div>
+  </div>
+  <canvas
+    aria-label="معاينة اختبار الأداء"
+    hidden=""
+    id="benchmark-canvas"
+    role="img"
+  ></canvas
+  ><output aria-live="polite" class="benchmark-result" id="benchmark-result">
+    اختر عدد النسخ التي تريد تشغيلها معًا.
+  </output>
+  <p class="muted small">
+    كلما قلّ زمن عرض الإطار، زادت سلاسة الحركة. نعرض النسخ جنبًا إلى جنب، وقد
+    يختلف الأداء إذا كبّرت النصوص أو وضعتها فوق بعضها.
+  </p>
+</section>
+<section id="how" class="guide">
+  <h2>كتابة عبارتك</h2>
+  <div>
+    <details>
+      <summary>متى ينقُط القلم الحروف؟</summary>
+      <p>
+        ينقُط القلم الحروف بعد الفراغ من كلّ مجموعة متّصلة. أضف
+        <code>--mark-timing stroke</code> إلى أمر التجهيز ليضع النقاط عند أوّل
+        رفعة بعد مروره بالحرف. ولتأخير النقط إلى آخر الكلمة اختر
+        <code>--mark-timing word</code>.
+      </p>
+    </details>
+    <details>
+      <summary>كيف أبدأ اللام من أعلاها؟</summary>
+      <p>
+        اختر <code>--pen-style lifted</code> ليرتفع القلم بعد السين في «سلام»
+        ويبدأ اللام من أعلاها. أمّا مع <code>--pen-style flowing</code> فيصعد من
+        السين إلى رأس اللام ثم يهبط. وقد لا يختلف الرسم في بعض الخطوط.
+      </p>
+    </details>
+    <details>
+      <summary>كيف أجرّب خطّي؟</summary>
+      <p>
+        شغّل <a href="/ar/#start">أمر التجهيز</a> على جهازك، وضع فيه مسار الخطّ.
+        تأكّد من أنّه يضمّ حروف عبارتك وأنّ رخصته تسمح باستعماله. تقبل المكتبة
+        ملفات <bdi>TTF</bdi> و<bdi>OTF</bdi> و<bdi>TTC</bdi> و<bdi>WOFF</bdi>
+        و<bdi>WOFF2</bdi>، وتعرض من الخطّ الملوّن رسمه الأساسي فقط.
+      </p>
+    </details>
+    <details>
+      <summary>هل تتغيّر السطور على الهاتف؟</summary>
+      <p>
+        تصغر الكتابة مع الشاشة، وتبقى فواصل السطور حيث وضعتها. للفقرات التي
+        يتغيّر عدد سطورها مع عرض الصفحة، أو للنصّ الذي يحرّره الزائر، استعمل نصّ
+        HTML عاديًّا.
+      </p>
+    </details>
+    <details>
+      <summary>لماذا تبدو حوافّ العنوان غير واضحة؟</summary>
+      <p>
+        للصورة التي تحمل توقيت الحركة أبعاد ثابتة. لعنوان بحجم ١٢٨ بكسل على شاشة
+        مضاعفة الكثافة، ابدأ بخيار <code>--resolution 256</code>. وارفع الدقّة
+        إن كبّرت العنوان.
+      </p>
+    </details>
+    <details>
+      <summary>ماذا اختبرتم في الخطوط؟</summary>
+      <p>
+        أجرينا <span id="glyphs-stat"></span> فحصًا لأشكال الحروف في
+        <span id="families-stat">57</span> عائلة من الخطوط، في
+        <span id="cases-stat"></span> إعدادًا مختلفًا. نتحقّق من ظهور الحروف
+        كاملةً، أمّا مدى شبه الحركة بخطّ اليد فتحكم عليه بالمشاهدة.
+      </p>
+    </details>
+  </div>
+</section>

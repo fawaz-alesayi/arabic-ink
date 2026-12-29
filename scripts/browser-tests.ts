@@ -21,11 +21,10 @@ else {
     "bun",
     "run",
     "--bun",
-    "vite",
-    "--host",
-    "127.0.0.1",
-    "--port",
-    "4333",
+    "astro",
+    "dev",
+    "--config",
+    "astro.config.ts",
   ]);
 }
 

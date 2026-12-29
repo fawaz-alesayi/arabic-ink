@@ -1,0 +1,16 @@
+---
+import Tool from "../components/Tool.astro";
+import html from "../bodies/fonts.en.html?raw";
+---
+
+<Tool
+  locale="en"
+  path="/fonts.html"
+  title="Preview 57 Arabic fonts | Arabic Ink"
+  description="Preview 57 Arabic fonts as handwriting. Step through each stroke, compare pen styles and test playback speed in your browser."
+  html={html}
+>
+  <script>
+    import "../main";
+  </script>
+</Tool>

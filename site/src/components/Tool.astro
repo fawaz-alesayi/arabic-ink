@@ -1,0 +1,33 @@
+---
+// Shell for the font inspector and the framework examples.
+import Base from "../layouts/Base.astro";
+import Header from "./Header.astro";
+import "../style.css";
+interface Props {
+  locale: "en" | "ar";
+  title: string;
+  description: string;
+  path: string;
+  html: string;
+  main?: string;
+}
+const { html, main, ...page } = Astro.props;
+const ar = page.locale === "ar";
+---
+
+<Base {...page}>
+  <Header locale={page.locale} path={page.path} />
+  <main class={main} set:html={html} />
+  <footer>
+    <a class="wordmark" href={ar ? "/ar/" : "/"}><bdi>Arabic Ink</bdi></a>
+    <p>
+      {
+        ar
+          ? "كود المكتبة متاح برخصة MIT. ولكل خط رخصته الخاصة."
+          : "MIT license for the code. Each font has its own license."
+      }
+    </p>
+    <a href="https://accelerate.sa/">{ar ? "من Accelerate" : "By Accelerate"}</a>
+  </footer>
+  <slot />
+</Base>

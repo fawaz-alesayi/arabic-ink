@@ -1,0 +1,110 @@
+<section class="integration-intro">
+  <div>
+    <p class="eyebrow">Live examples</p>
+    <h1>Arabic Ink<br /><em>in your app</em></h1>
+  </div>
+  <div>
+    <p>
+      All six examples write the same phrase in
+      <a href="/licenses/amiri.txt">Amiri</a>. Replay one, then change the text
+      while the pen is moving.
+    </p>
+    <a href="/#start">Start with plain JavaScript →</a>
+  </div>
+</section>
+<section aria-labelledby="framework-heading">
+  <div class="section-title">
+    <h2 id="framework-heading">Choose your framework</h2>
+    <button type="button" id="play-all" class="primary">Replay all six</button>
+  </div>
+  <div id="frameworks" class="framework-grid"></div>
+</section>
+<section class="integration-guide">
+  <h2>Add the player to a page</h2>
+  <p>
+    <a href="/#start">Make the two files</a> and put <code>hello.json</code> and
+    <code>hello.png</code> together in your site’s public folder.
+  </p>
+  <details open>
+    <summary>HTML · Astro</summary>
+    <p>
+      Register the tag once in the JavaScript module your bundler sends to the
+      browser.
+    </p>
+    <pre dir="ltr"><code>import { defineArabicInk } from "arabic-ink/element";
+defineArabicInk();</code></pre>
+    <p>
+      Put the same words inside the tag so readers can see them while the files
+      load.
+    </p>
+    <pre
+      dir="ltr"
+    ><code>&lt;arabic-ink src="/hello.json" duration="3000" lang="ar" dir="rtl"&gt;
+  نكتب بالعربية
+&lt;/arabic-ink&gt;</code></pre>
+  </details>
+  <details>
+    <summary>Angular</summary>
+    <p>
+      Add <code>ArabicInk</code> to the component’s <code>imports</code>. Pass
+      the result of <code>await loadInk("/hello.json")</code> as
+      <code>asset</code>, not the URL.
+    </p>
+    <pre
+      dir="ltr"
+    ><code>import { ArabicInk } from "arabic-ink/angular";</code></pre>
+    <pre
+      dir="ltr"
+    ><code>&lt;arabic-ink-player [asset]="asset" /&gt;</code></pre>
+  </details>
+  <details>
+    <summary>Next.js · Nuxt · SvelteKit · SolidStart</summary>
+    <p>
+      Send the words in the initial HTML. Load the animation in the browser.
+      <a
+        href="https://github.com/fawaz-alesayi/arabic-ink/blob/main/docs/frameworks.md#server-rendering-and-hydration"
+        >See the four examples ↗</a
+      >
+    </p>
+  </details>
+</section>
+<section class="recipes" aria-labelledby="recipes-heading">
+  <div class="section-title">
+    <div>
+      <h2 id="recipes-heading">Time the writing to another animation</h2>
+      <p>
+        Choose a library to play the phrase in four seconds. Drag the slider to
+        stop on a stroke.
+      </p>
+    </div>
+  </div>
+  <div class="recipe-buttons">
+    <button type="button" data-recipe="gsap">GSAP</button>
+    <button type="button" data-recipe="motion">Motion</button>
+    <button type="button" data-recipe="anime">Anime.js</button>
+    <button type="button" id="stop-recipe">Pause</button>
+  </div>
+  <div id="recipe-surface" class="recipe-surface"></div>
+  <label for="recipe-progress">Writing progress</label>
+  <input
+    id="recipe-progress"
+    type="range"
+    min="0"
+    max="100"
+    step="0.1"
+    value="100"
+  />
+  <output id="recipe-status" aria-live="polite"
+    >Choose a library to start.</output
+  >
+  <p>Writing on its own? The built-in player takes milliseconds.</p>
+  <pre dir="ltr"><code id="recipe-code">controller.seek(0);
+controller.play({ duration: 4000 });</code></pre>
+  <p>
+    Using a timeline instead? The helpers take seconds.
+    <a
+      href="https://github.com/fawaz-alesayi/arabic-ink/blob/main/docs/recipes.md"
+      >GSAP, Motion and Anime.js examples ↗</a
+    >
+  </p>
+</section>

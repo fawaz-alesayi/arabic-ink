@@ -1,23 +1,65 @@
-# Arabic handwriting motion
+# Where does the pen lift?
 
-## 0.3: How should the pen enter لا?
+Try writing **نكتب**. Do you dot the ن as soon as you lift your pen, or wait until the word is finished? The final word can look the same either way. A font gives us that finished shape, not a recording of the hand.
 
-[Watch the before-and-after comparison](https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.3.0/arabic-ink-0.3.0.mp4). In Amiri at 160 px/em, 0.2.1 traced the second upright in سلام **upward**, from the crossing at (149, 90) to the tip at (92, 34). The new planner draws this edge in the other direction. The final outlines are identical.
+Arabic Ink makes two separate choices: **how to travel through the letters** and **when to come back for the dots**. You can change either without changing the other.
 
-The compiler looks for a lām followed by an alif (including أ إ آ ٱ, allowing intervening marks). In the same connected component, look for two high endpoints belonging to that pair. Follow the upper-left branch to the first real junction and reserve it for a separate downstroke. Don't cut through the crossing, join disconnected ink, or assume that two endpoints alone prove there's a fork. [Standalone لا](https://ink.accelerate.sa/?font=amiri&sample=lam-isolated#inspector) starts at the right tip when this test succeeds.
+[Try the controls](https://ink.accelerate.sa/#strokes) · [Choose compiler settings](api.md#make-the-files-from-the-command-line) · [Repeat the measurements](#reproduce-locally)
 
-- [Flowing](https://ink.accelerate.sa/?font=amiri&sample=lam#inspector) carries the preceding stroke up the lām, retraces that stem and completes the lower part before returning for the alif.
-- [Lifted](https://ink.accelerate.sa/?font=amiri&sample=lam-lifted#inspector) stops at the junction and restarts at the top of the lām. It can also reverse entry to long, simple terminal branches such as the kāf arm in نكتب.
+## Watch the pen in two words
 
-These choices affect **path planning**, so they belong in the compiler. No extra geometry or random selection is needed during playback. They are independent of the three mark schedules below. They are not handwriting recognition, and a font with different topology may give the same result for both. Older assets keep their original motion until recompiled.
+### سلام: follow the join or lift?
 
-### Checking variation in ADAB
+Look at the tall ل in Amiri. In the [flowing version](https://ink.accelerate.sa/fonts?font=amiri&sample=lam#inspector), the pen goes up the stem from the preceding letter, comes back down and finishes the lower curve. In the [lifted version](https://ink.accelerate.sa/fonts?font=amiri&sample=lam-lifted#inspector), it leaves the paper at the fork and starts the ل from the top. Both versions draw the alif downward.
 
-For a visual check we plotted stroke boundaries and starting points in 162 recordings: six examples each for 16 randomly selected words and 11 single-word labels containing لا. In جلال, تلابت and صلامبو we saw writers continue up the lām, with a separate downstroke for the alif. In بلاريجيا some lifted before starting the lām. In لالة the crossing could also be continuous. The timing of small detached strokes varied even within a word such as مثلين. These are observations, not labeled letter boundaries or estimates of how often each style occurs. The presets don't cover every variant.
+This matters even when the last frame looks perfect. In 0.2.1 the alif ran **up** from the crossing at (149, 90) to the tip at (92, 34) in Amiri at 160 pixels per em. Version 0.3 reversed that stroke without changing the finished outlines. [Watch the comparison](https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.3.0/arabic-ink-0.3.0.mp4).
 
-We also measured both plans against 1,150 recordings from the same ADAB snapshot described below. Using the paired, deduplicated records, strip combining marks, sort unique labels and shuffle with seed 271828. Take 64 Arabic words of 3–8 letters without لا (979 recordings, 113 writers), then separately check all 11 single-word labels containing لا (171 recordings, 76 writers). These groups can share writers. This is an **exploratory check**, not a new held-out evaluation.
+The compiler looks for ل followed by ا, أ, إ, آ or ٱ, allowing marks in between. It checks that the upper ends belong to the pair and share connected ink. It follows the upper-left branch to a real junction and reserves that branch for the downstroke. Two tall tips alone aren't enough. For [لا on its own](https://ink.accelerate.sa/fonts?font=amiri&sample=lam-isolated#inspector), the pen starts at the right tip when this test succeeds.
 
-Mean absolute errors at 160 px/em, averaged within each writer and then across writers. Count is the number of pen-downs; span is the widest pen-down's share of total horizontal extent, in percentage points. Lower is closer. Each cell shows **flowing → lifted**.
+Some fonts have no suitable fork. Both styles can then look alike. Changing the player won't change the paths in old files: recompile the phrase.
+
+### نكتب: one joined word, several strokes
+
+[Step through the word](https://ink.accelerate.sa/fonts?font=amiri&sample=joins#inspector). The first stroke continues from ن into the high arm of ك. The pen lifts, returns to the fork and continues through ت and ب. Amiri joins the two dots of ت in a single shape. IBM Plex Sans Arabic keeps them separate. [Compare three fonts](https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.2.1/arabic-ink-motion.mp4).
+
+A **stroke** is one trip from touching the paper to lifting the pen. A **joined part** is a group of connected letters. A word can have several joined parts, and each part can take several strokes.
+
+| `markTiming`     | When the pen comes back for a mark                                                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `part` (default) | After finishing the joined part.                                                                                       |
+| `stroke`         | At the first lift after reaching the letter. If the compiler can't match it to a stroke, it waits until the part ends. |
+| `word`           | After drawing the bodies of all letters in the word.                                                                   |
+
+[Try earlier dots](https://ink.accelerate.sa/fonts?font=amiri&sample=joins-early#inspector). Watch the dot of ن before the pen returns to ك. The choice of `penStyle` also matters: a lift changes which opportunities the pen has to add dots.
+
+## What the compiler decides
+
+1. **Which letters could connect?** Arabic joining rules limit the search. For example, ر can join the preceding letter but doesn't pass the join on. Combining marks don't break the group. Missing or unknown base letters, punctuation, line breaks and the zero-width non-joiner do. Marks identified by the font's glyph definition table (GDEF) stay separate.
+2. **Where is there ink?** The compiler lays out the letters together, then reduces each connected shape to thin paths. Tips and junctions divide the paths into segments. The pen has to cover the segments, even if it needs to revisit a junction. It never draws a bridge across a blank gap.
+3. **Which way should the pen go?** Start on the first letter, close loops before leaving them and take rising arms before exiting to the left. Retrace short teeth. On a long branch, lift and return to the fork. Looking a few segments ahead helps avoid mistaking small serifs for arms. The length threshold of 0.38 em is a design choice, not a rule of Arabic handwriting.
+
+Retracing takes time but doesn't add another coat of ink. A separate rendering of the original outlines determines the finished opacity. In the debug data, `glyph` and `cluster` identify the start of a stroke. `clusters` lists the groups of characters the pen probably touched, in order of first visit. Their positions refer to the original UTF-16 text. Overlaps and ligatures make these assignments approximate.
+
+## What we learned from actual handwriting
+
+We used sets 1–3 of [ADAB](https://doi.org/10.21227/wpf8-dk19) from [George Kour's research archive](https://github.com/kourgeorge/arabic-icr/tree/2989a6fc1c71baa53ca8b6cebb7ca6af06437272/Data). People wrote Tunisian place names. Pairing each recording with its label and removing duplicate paths left **15,057 recordings from 132 writer IDs**.
+
+The collection doesn't contain نكتب. We examined 44 recordings containing نك and excluded those labels from the original benchmark. Only two writers were marked left-handed, too few to draw conclusions about handedness. The package includes no recordings, writer profiles, dataset fonts or trained models.
+
+### Why offer both pen styles?
+
+In 162 plotted recordings, we saw writers continue up the ل in جلال, تلابت and صلامبو and draw the alif separately. Some writers lifted before the ل in بلاريجيا. In لالة the pen sometimes continued through the crossing. Even in the same word, مثلين, writers varied when they added small marks.
+
+We looked at six recordings each for 16 randomly chosen words and 11 words containing لا. The plots show where the pen touched and lifted, not labeled letter boundaries. They illustrate variation; they don't tell us how often everyone writes each way.
+
+### Why is flowing the default?
+
+The 0.3 comparison used **1,150 recordings**. We compared two errors:
+
+- **Count:** how far off was the number of strokes?
+- **Span:** how far off was the width of the widest stroke, as a share of the full word's width? We report this in percentage points (pp).
+
+Each pair below reads **flowing → lifted**. Smaller errors are better. We measured at 160 pixels per em, averaged absolute errors for each writer, then gave each writer equal weight.
 
 | Font                 | Random: count |  Random: span | With لا: count | With لا: span |
 | -------------------- | ------------: | ------------: | -------------: | ------------: |
@@ -25,47 +67,35 @@ Mean absolute errors at 160 px/em, averaged within each writer and then across w
 | IBM Plex Sans Arabic |   1.56 → 1.56 | 12.48 → 12.51 |    0.81 → 1.16 |   7.02 → 8.82 |
 | Reem Kufi            |   2.53 → 2.53 | 12.50 → 12.39 |    1.53 → 2.08 | 10.17 → 11.06 |
 
-For Amiri with لا, lifting brought the stroke count closer but worsened span. Flowing was closer on both measures for the other two fonts. **Neither measure detects reversing a stroke.** We checked direction separately with the plotted traces and regression tests. Neither proxy proves a word looks natural, or tells us how an individual writer would write it. We kept flowing as the default.
+For Amiri with لا, lifting improved the count but made the span less accurate. For the other two fonts, flowing was closer on both measures. Neither measure can detect a stroke drawn backward. That's why we also inspected paths and tested direction separately.
 
-To repeat the aggregate check from a source checkout, run `bun scripts/audit-motion.ts /path/to/paired.json`. Supply a JSON array of records with a string `label`, numeric `writer` ID and `points` (an array of pen-downs, each an ordered array of [x, y] pairs). The script prints span as a fraction; multiply by 100 for the table. No ADAB traces are distributed.
+**Sample selection.** We stripped combining marks, sorted distinct labels and shuffled with seed 271828. We selected 64 Arabic words of 3–8 letters without لا (979 recordings, 113 writers) and separately checked all 11 single-word labels with لا (171 recordings, 76 writers). The groups can share writers. This was an exploratory comparison on familiar data.
 
-## 0.2 baseline: joining and mark timing
+## How long should a dot take?
 
-The following describes the original planner and its historical calibration and evaluation, not a rerun with 0.3.
+The following measurements describe the original 0.2 work. They weren't rerun for 0.3.
 
-[Step through نكتب](https://ink.accelerate.sa/?font=amiri&sample=joins#inspector) or [watch three fonts side by side](https://github.com/fawaz-alesayi/arabic-ink/releases/download/v0.2.1/arabic-ink-motion.mp4). In Amiri, the first pen-down draws ن into the high arm of ك. The second starts back at the fork and continues through ت and ب. The remaining strokes add the dots. The font joins the two dots of ت into one shape. IBM Plex Sans Arabic separates them.
+ADAB records pen contacts, not what each contact drew. We treated a contact as small if the diagonal of its bounding box was less than 0.45 times the average letter width in that sample. A short stroke can pass this test without being a dot, and a long mark can fail it.
 
-## What the compiler decides
+Of the samples with small contacts, 2.2% began with one, 71.8% ended with one and 81.5% had one before a later large stroke. Those groups overlap. The percentages give each writer equal weight. These observations support offering a choice of timing.
 
-A **joined part** bounds the search. It need not be a single stroke. There are three different questions:
+We estimated the time for a small mark at **about 5%** of the average time spent drawing a letter body. The compiler uses that proportion for compact marks embedded in a letter shape, with a minimum travel distance of two pixels. Separate GDEF marks keep their own timing.
 
-1. Which letters could share ink? Use logical UTF-16 clusters, common Arabic joining classes and explicit breaks. A ر can receive a join but doesn't pass it on. Combining marks don't break a run. Unknown bases, missing letters, ZWNJ, punctuation and line breaks are conservative barriers. Keep separate GDEF marks out of the body mask.
-2. Which paths actually exist? Rasterize the positioned outlines of the part together, then thin each connected component. Pixels in different components never share a pen-down. Endpoints and junctions become vertices; skeleton chains become edges. The job is to cover edges, not visit each vertex exactly once. A single Euler trail isn't always possible, and minimizing lifts alone can give implausible travel.
-3. Where should the pen lift? Prefer an entry on the initial letter, including a loop junction if there's no free tip. Close loops before leaving them. On a right-to-left run, take rising terminal arms before the exit to the left. Retrace a short tooth along the same pixels. For a long arm, lift and resume at the saved junction. A bounded lookahead sees past small serifs. The 0.38 em cutoff and other geometry thresholds are heuristics, not measured Arabic handwriting laws. Returning over ink takes time without painting it twice.
+**Calculation.** We normalized labels with NFKC, stripped combining marks and tatweel, and kept single Arabic words of at least three letters. In the sorted list of distinct eligible labels we reserved indices 0, 3, 6 and so on for evaluation. Sets 1–2 supplied the remaining calibration data: 1,897 recordings, 187 labels and 90 writers.
 
-The final alpha still comes from a separate raster of the shaped SVG. The ordered paths affect only reveal times. Debug `clusters` list estimated glyph-cluster ownership in first-visit order, not Unicode letters decoded from a ligature. The old `glyph` and `cluster` fields identify the start. Ownership is approximate where outlines overlap.
-
-`markTiming: "part"` (default) releases detached marks at the end of a joined part. `"stroke"` releases them after the first body stroke visiting their cluster, or at part end if no match is found. `"word"` waits for word bodies. These are deterministic styles, not writer identities. They do not insert an arbitrary lift inside an otherwise continuous stroke. A dot drawn before any body ink, or a writer who leaves the whole kāf arm for later, need not match any preset.
-
-## What ADAB contributes
-
-We used only [ADAB](https://doi.org/10.21227/wpf8-dk19), sets 1–3 from the [older research archive](https://github.com/kourgeorge/arabic-icr/tree/2989a6fc1c71baa53ca8b6cebb7ca6af06437272/Data). This snapshot contains 15,057 unique trajectories from 132 writer IDs after pairing metadata and removing duplicate XY sequences. Prompts are Tunisian place names. There is no exact نكتب. We inspected 44 related recordings containing نك and excluded such labels from the benchmark. Only two writer IDs in the full snapshot were labeled left-handed. We make no handedness-specific inference.
-
-For calibration, normalize labels with NFKC, drop combining marks and tatweel, keep single Arabic words of at least three letters, sort distinct normalized labels and reserve indices 0, 3, 6, … for evaluation. Use the remaining labels in sets 1–2: **1,897 samples, 187 labels, 90 writers**.
-
-A compact contact is a pen-down whose bounding-box diagonal is less than 0.45 times the sample's average horizontal width per letter. This proxy includes some short non-dots and misses some long marks. Among samples with compact contacts, 2.2% began with one, 71.8% ended with one and 81.5% had one before a later large stroke (writer-balanced; categories overlap). This supports allowing both delayed and intermediate marks, not a universal dot order.
-
-For each sample compare median compact-contact duration to total noncompact pen-down time divided by letter count. Take the median within writer and then across writers (upper middle for even counts), retaining zero-duration taps and omitting undefined ratios. Result: **0.04946**. The compiler gives a compact embedded mark about 5% of average body travel time per represented cluster within its part, subject to a two-pixel minimum. Separate GDEF marks keep their own path timing. No traces, fonts from the dataset, writer profiles or models are shipped.
+For each recording we divided the median small-contact duration by total larger-contact time per letter. We took the median within each writer, then the median across writers. We kept zero-duration taps, skipped undefined ratios and used the upper middle value for even counts. The result was 0.04946.
 
 ## Comparison with glyph-local planning
 
-Both modes use the same shaping and font at 160 px/em. For each recording we measure absolute error, then average within writer and across writers equally. Lower is better:
+The older `glyph` mode plans each font shape separately. The `cursive` mode follows joins across shapes. **The biggest improvement was fewer breaks in the word.** The timing improvement was smaller.
 
-- **Span**: widest individual pen-down's horizontal extent / overall horizontal extent, in percentage points.
-- **Count**: number of pen-downs, in strokes.
-- **Position**: mean horizontal distance in percentage points of sample width, after normalizing each sample to its own bounds. Sample at the midpoints of 64 equal pen-down-time bins, using each stroke's duration and constant arc speed within it. Excludes flight time and vertical error. This measures some ordering and pacing, not exact correspondence.
+These tables read **glyph → cursive**, with smaller errors again better. Both modes used the same font and shaping at 160 pixels per em. Count and span use the definitions above.
 
-Each cell shows **glyph → cursive**. The final confirmation split was scored after the planner was fixed: **1,109 recordings, 212 previously unused multiword labels, 35 set-3 writers**. These writers are disjoint from calibration, not from exploratory evaluation. Words within a phrase may recur. No labels with نك were included.
+**Position** measures how far apart the two pens were horizontally, as a percentage of the sample width. We scaled each sample to its own bounds, divided pen-on-paper time into 64 equal intervals and compared positions at their midpoints. We used each stroke's duration and assumed constant travel speed along its path. This ignores vertical differences and time spent in the air.
+
+### Final comparison
+
+We fixed the planner before scoring 1,109 recordings of 212 previously unused phrases from 35 writers in set 3. None of these writers contributed to calibration, though some were in earlier exploratory checks. Individual words can recur across phrases. Labels with نك were excluded.
 
 | Font                 |    Span (pp) |        Count | Position (pp) |
 | -------------------- | -----------: | -----------: | ------------: |
@@ -73,7 +103,9 @@ Each cell shows **glyph → cursive**. The final confirmation split was scored a
 | IBM Plex Sans Arabic | 16.29 → 6.93 |  8.99 → 2.20 |   7.76 → 7.39 |
 | Reem Kufi            | 13.27 → 6.19 | 13.86 → 5.31 |   8.74 → 7.76 |
 
-Earlier development comparisons (final code, same metrics) used other set-3 labels. Single words: 497 recordings, 94 labels, 35 writers. The single-part subset: 73 recordings, 14 labels, 27 writers. Exploratory phrases: 273 recordings, 54 labels, 33 writers. Phrase labels use unmarked Arabic letters and spaces; every fifth sorted label starting at zero went to exploration, the rest to confirmation.
+### Earlier comparisons
+
+We also scored the final code on 497 single-word recordings (94 labels, 35 writers), including a subset with just one joined part (73 recordings, 14 labels, 27 writers). The exploratory phrase set had 273 recordings, 54 labels and 33 writers. For phrases written with unmarked Arabic letters and spaces, every fifth sorted label starting at index zero went to exploration; the rest went to the final comparison.
 
 | Sample              | Font      |     Span (pp) |        Count | Position (pp) |
 | ------------------- | --------- | ------------: | -----------: | ------------: |
@@ -87,18 +119,20 @@ Earlier development comparisons (final code, same metrics) used other set-3 labe
 | Exploratory phrases | IBM Plex  |  17.71 → 8.16 |  8.54 → 2.11 |   7.32 → 7.03 |
 | Exploratory phrases | Reem Kufi |  14.75 → 6.94 | 12.75 → 4.71 |   8.48 → 7.54 |
 
-The clearest gains are fewer artificial breaks and more realistic spans. The timing gains are considerably smaller. None of these scores establishes a unique correct stroke order, aesthetic preference, or performance on every font. Display faces can still produce extra strokes and ornate or touching contours can mislead the graph.
+These numbers don't tell us which style readers prefer. A display face can still produce extra lifts, especially where ornaments touch another letter.
 
 ### Reproduce locally
 
-Use a permitted local ADAB v1 tar with set_N/upx and set_N/inkml entries. The converter reads members without extracting them. It writes private intermediate data, not a release asset. From a source checkout with dependencies installed:
+Use a local ADAB v1 tar archive you're allowed to process. It should contain `set_N/upx` and `set_N/inkml` entries. With Bun 1.4+ and uv installed, run these commands from the repository root:
 
 ```sh
+bun install --frozen-lockfile
 mkdir -p .cache
 uv run scripts/prepare-adab.py /path/to/adab.tar .cache/adab.json
+bun scripts/audit-motion.ts .cache/adab.json
 bun scripts/benchmark-adab.ts .cache/adab.json
 bun scripts/benchmark-adab.ts .cache/adab.json --phrases
 bun scripts/benchmark-adab.ts .cache/adab.json --confirm
 ```
 
-The script prints fractions for span and position; multiply by 100 for the tables. Acquisition terms depend on your source. See the [attribution](../THIRD_PARTY_NOTICES.md).
+The converter reads the archive without unpacking it. Keep the resulting JSON private. The pen-style audit uses labels, numeric writer IDs and ordered lists of x/y points for each stroke. The benchmark also uses set IDs and durations. It reports span and position as fractions; multiply by 100 to compare with the tables. For historical results, use the matching version of the planner. [Data attribution](../THIRD_PARTY_NOTICES.md#handwriting-data).

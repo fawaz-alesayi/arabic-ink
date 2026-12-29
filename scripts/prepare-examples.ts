@@ -18,14 +18,3 @@ for (const [name, text] of Object.entries({
   );
   await writeFile(`site/public/examples/${name}.png`, result.png);
 }
-
-// The large landing-page example needs more detail than the inspector thumbnails.
-const demo = await (
-  await createCompiler(
-    await Bun.file("tests/fixtures/fonts/Amiri-Regular.ttf").bytes(),
-    { resolution: 512 },
-  )
-).compile("نكتب", { texture: "demo.png" });
-await Bun.write("site/public/examples/demo.json", JSON.stringify(demo.program));
-await Bun.write("site/public/examples/demo.png", demo.png);
-await Bun.write("site/public/examples/demo.svg", demo.svg);

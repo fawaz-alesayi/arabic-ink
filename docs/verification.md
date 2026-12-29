@@ -1,33 +1,56 @@
-# Verification record
+# What we tested
+
+**Will my text look right?** [Preview the font](https://ink.accelerate.sa/fonts) and step through your joins and dots. A coverage score of 100% means every ink pixel has a time to appear. It says nothing about whether the pen took a natural route. We [compare pen movement with recorded handwriting](motion.md) separately.
+
+**Will it run smoothly?** [Run the eight-second test](https://ink.accelerate.sa/fonts#performance) on your target device. The [timings below](#shared-scene-benchmark) come from one Mac running version 0.1.0.
+
+These are results from individual releases. Counts refer to the examples available at the time, not the current checkout.
 
 ## 0.4.0 · December 28, 2026
 
-- 36 unit and server-rendering tests passed. Fresh installs of the npm tarball with npm and Bun produced identical JSON and PNG files via the installed command on Node 24.21.0 and Bun 1.4.5. Strict NodeNext and Bundler declaration checks passed. The core bundle remained 5,067 bytes gzipped in the existing size harness.
-- The browser suite checked React, Vue, Solid, Svelte, Angular and the Web Component with repeated mount, seek, replacement and teardown. The element also passed URL replacement, error recovery, disconnect and reconnect checks. Both languages of the built examples page passed swap, removal and remount tests with the site's content security policy. All 57 families were exercised and the site build verified 798 specimens.
-- The [application suite](https://github.com/fawaz-alesayi/arabic-ink/tree/v0.4.0/integration) installs the tarball outside the checkout. Next.js 16, Nuxt 4, SvelteKit 3 and SolidStart 2 returned readable Arabic in the initial HTML, then mounted the canvas in an isolated Chromium browser without hydration errors. SolidStart ran in development mode. Angular 22 passed a production CLI build and client render. Astro 7 delivered static fallback text and mounted the element alongside Lit, Preact, Alpine and an HTMX fragment. Qwik was tested with its client DOM renderer, not Qwik City or resumability.
-- These checks do not claim universal framework, browser or version coverage. See the individual fixture manifests for direct dependency versions. The isolated application tests resolve transitive dependencies at test time.
+### Installation and playback
+
+- All 36 unit and server-rendering tests passed. Fresh npm and Bun installs of the packaged library produced identical JSON and PNG files through the installed command (Node 24.21.0 and Bun 1.4.5).
+- TypeScript accepted the published declarations under both NodeNext and Bundler with strict checking. The compressed core measured 5,067 bytes in the same size test used below.
+- React, Vue, Solid, Svelte, Angular and the Web Component each handled repeated setup, seeking, replacement and removal. The Web Component also recovered from a failed load, a URL change and removal followed by reinsertion.
+- On both language versions of the examples page, we switched phrases, removed players and added them back under the site’s content security policy. We tried all 57 families and verified 798 samples in the site build.
+
+### Real applications
+
+The [application tests](https://github.com/fawaz-alesayi/arabic-ink/tree/v0.4.0/integration) installed the package outside the repository and opened each app in isolated Chromium.
+
+| App                                           | What worked                                                                                                                                   |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Next.js 16, Nuxt 4, SvelteKit 3, SolidStart 2 | The initial HTML contained readable Arabic. The browser added the canvas without hydration errors. SolidStart ran in development mode.        |
+| Angular 22                                    | The production CLI build succeeded and the browser rendered the player.                                                                       |
+| Astro 7                                       | The static page contained the words before JavaScript ran. The custom element worked alongside Lit, Preact, Alpine and an HTMX fragment swap. |
+| Qwik                                          | The client renderer worked. We didn’t test Qwik City or resumability.                                                                         |
+
+The app manifests specify direct versions. Dependencies of those packages resolve when the tests run. These results cover the examples above, not every combination of framework, version and browser.
 
 ## 0.3.0 · December 28, 2026
 
-The lam–alif regression tests exercise لا and سلام at 128, 160, 256 and 320 px/em in Amiri, IBM Plex Sans Arabic and Reem Kufi. They check stroke direction, the extra lift before the lām and identical final alpha between the two styles. Additional cases cover combining marks, explicit breaks, kāf and invalid options. [ADAB observations, measurements and limits](motion.md) are separate from these geometry tests.
+**Does lifting the pen change the finished letters?** For لا and سلام, we checked the stroke direction, the extra lift before ل and the opacity of every pixel in the finished word. The two styles ended with identical shapes. We tested Amiri, IBM Plex Sans Arabic and Reem Kufi at 128, 160, 256 and 320 pixels per em. Other cases covered combining marks, explicit breaks, ك and invalid settings.
 
-All 798 specimens across 57 font families reported complete ink assignment. At 160 px/em, 43 of 57 families produced different PNG timing fields for the two styles of سلام. Identical motion in the remaining families is possible when the outline does not give the planner a suitable branch. Coverage measures assigned pixels, not stroke correctness.
+**Will both styles look different in every font?** No. At 160 pixels per em, the timing for سلام differed in 43 of 57 families. Some letter shapes have no suitable branch for a lift. All 798 samples had complete ink coverage.
 
-The isolated Chromium suite passed, including reduced motion, WebGL2 and Canvas2D. The inspector ran through all 57 families. We checked both languages on the home and integrations pages at widths of 320, 390, 540, 768, 1024 and 1440 CSS pixels, including switching languages with a selected font, sample and letter-forms page. These are browser viewport tests, not physical device measurements.
+**What about smaller screens?** Both languages of the home and examples pages were checked at 320, 390, 540, 768, 1024 and 1440 CSS pixels. Switching languages preserved the chosen font, sample and letter-form page. Isolated Chromium passed the reduced-motion, WebGL2 and Canvas2D tests. We also tried every family in the inspector. These were browser window sizes, not physical devices.
 
 ## 0.2.1 · December 27, 2026
 
-[ADAB benchmark, splits and limitations](motion.md). The release checks cover the compiler, cross-glyph motion on three licensed fonts at three resolutions, branch returns, retraces, boundaries, unchanged final alpha, mark timing, legacy asset loading, package installation and isolated Chromium playback. The inspector adds three motion comparisons for each of the 57 families (570 specimens total). The package is distributed via GitHub Releases only. Historical device and performance numbers below are not measurements of this version.
+Version 0.2.0’s build dropped the first line that tells the system how to run the command. Version 0.2.1 restored it. The installation test now runs `bunx --no-install arabic-ink` instead of handing the JavaScript file directly to Bun. The pen movement didn’t change. At that time we distributed packages through GitHub Releases only.
 
-The 0.2.1 package restores the CLI hashbang removed by transpilation in 0.2.0. The smoke test now calls the installed executable via `bunx --no-install arabic-ink` instead of passing its JavaScript file directly to Bun. The motion algorithm is unchanged.
+The 0.2 run passed 31 unit tests, a fresh Bun install and the isolated Chromium suite. We checked both renderers, recovery after losing the graphics context, integrations, reduced motion and loading older files. Compiler tests covered joins in three licensed fonts at three resolutions, returns to branches, retracing, boundaries, dot timing and the final shape.
 
-The 0.2 release run passed 31 unit tests, the fresh Bun package smoke test, and the isolated Chromium browser suite (WebGL2, Canvas2D, context restoration, integrations and reduced motion). The catalog check stepped through all 57 families. At 160 px/em the first two body paths in نكتب visited clusters [0,1] then [1,2,3] in 48 of 57 families. Several Kufi-style fonts split at more teeth; Blaka Hollow and Rakkas also differ at entry. This is a specific geometric check, not a grade for the other nine designs. All 570 specimens reported complete ink assignment.
+In نكتب at 160 pixels per em, 48 of 57 families followed the same route: ن into ك, then back to ك and on through ت and ب (clusters `[0,1]` then `[1,2,3]`). Some Kufi designs split at more teeth. Blaka Hollow and Rakkas start differently. That’s a comparison of routes, not a failure in the other nine fonts. All 570 samples had complete ink coverage, including three new movement comparisons per family.
 
 ## Historical baseline · September 12, 2026
 
-Experimental Arabic Ink 0.1.0. These checks establish the tested behavior below, not universal calligraphic correctness or support for every device.
+Everything below describes the **0.1.0 experiment**. At this point we had a local MIT package and a public test site, but no published repository or npm release.
 
 ## Automated and browser checks
+
+The tests used the compiled package in Brave (Chromium 152) on macOS 26.5. The table records the individual checks. “Alpha” means pixel opacity; “SSR” means the page contains the words before browser JavaScript runs.
 
 | Area                   | Result                                                                                                                                                                       |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -47,41 +70,27 @@ Experimental Arabic Ink 0.1.0. These checks establish the tested behavior below,
 | Inspector              | All 57 family selectors exercised on the actual page; distinct 0%, 35%, 70%, 100% rendered ink phases; connected specimen has no missing glyphs in any family                |
 | Responsive UI          | Main inspector checked at 320, 390, 768, 1024 and desktop widths; no document overflow; zoom scrolls within the specimen; form pages, overlays and stroke stepping exercised |
 
-Browser checks used Brave (Chromium 152), on macOS 26.5. Framework versions: React 19.3.0, Solid 1.9.15, Svelte 5.57.0 and Vue 3.5.42. Engines: GSAP 3.15.0, Motion 13.2.0 and Anime.js 4.5.0. Tests use the compiled package entry points, not a second implementation. The real integration page's replace/unmount/remount/replay controls were also exercised.
-
-Run `bun run check`, `bun run test:package` and `bun run test:browser`. The browser command prints a local test-runner URL and does not launch a different browser profile. The catalog-page test is `tests/browser/catalog.ts`; it runs on the real inspector and checks ink pixels while using the real controls. Reduced-motion browser checks require enabling that preference in browser emulation or the OS.
+The examples used React 19.3.0, Solid 1.9.15, Svelte 5.57.0, Vue 3.5.42, GSAP 3.15.0, Motion 13.2.0 and Anime.js 4.5.0. On the actual examples page we also replaced, removed, restored and replayed animations.
 
 ## Google Fonts audit
 
-The pinned [Google Fonts source revision](https://github.com/google/fonts/tree/809e4d8b8d7e9364a914909bb777679606c178b8) contains the 57 families advertised for Arabic in the Google Fonts metadata snapshot. The audit includes:
+We took the 57 families listed for Arabic in a [specific Google Fonts snapshot](https://github.com/google/fonts/tree/809e4d8b8d7e9364a914909bb777679606c178b8). We tested 106 files in 168 configurations, counting defaults and the endpoints of individual variable-font axes.
 
-- 106 source font files.
-- 168 file/default/individual-axis-endpoint cases.
-- 82,235 glyph checks across those cases.
-- 100% assigned ink for glyphs with vector outlines at the audit's 160 pixels/em resolution.
-- 109 no-outline occurrences across all cases, retained in the reports. These include font spacing/positioning behavior and must not be confused with ink assignment.
-- 399 public specimens: connected text, an extended/marks/ligatures sheet, and five joining-form pages for each family.
+- **82,235 glyph checks:** at 160 pixels per em, every pixel in the vector outlines had a time assigned.
+- **109 cases with no outline:** some glyphs control spacing or positioning. We kept them in the reports rather than counting them as missing ink.
+- **399 public examples:** each family had a paragraph covering the 28 core letters, an extended sample with marks and ligatures, and five pages showing the applicable joining forms of 37 letters and variants.
 
-The connected paragraph covers all 28 core letters. The sheets separately force every applicable joining form of 37 core/variant characters. Extended specimens can contain unsupported characters; those omissions and color-outline limitations are visible in their diagnostics. No replacement font hides them.
-
-Coverage does not prove pen order. The audit does not enumerate every GSUB sequence, every continuous-axis combination, every language using Arabic script, or every possible string. Color paint layers are not reconstructed. Each public family has a `report.json`, source revision and OFL license link. Source downloads are checksum-verified by `bun run catalog:restore`; `catalog:sync` deliberately advances to a fresh snapshot.
+Extended samples show unsupported characters in their diagnostics. We didn’t substitute another font, rebuild color layers, or try every substitution, axis combination, language or string. Each family has a `report.json`, a source revision and an OFL license link. `bun run catalog:restore` checks downloaded files against the recorded checksums. `catalog:sync` changes the snapshot.
 
 ## Bundle and asset size
 
-The release build retains all core exports in a small Bun-bundled namespace consumer:
+The 0.1 core plus a small Bun test that retained every core export measured **12,120 bytes minified, 5,052 bytes gzipped**. The core imported no runtime dependencies. This figure excludes the optional framework and animation helpers, compiler dependencies, fonts, PNGs and debug files. The build used an 8 KiB gzip limit; `.cache/bundle-size.json` lists individual modules.
 
-- 12,120 minified bytes; **5,052 gzip bytes**.
-- Zero imported runtime dependencies in the core module graph.
-- Separate typed optional framework and recipe entry points.
-- Compiler dependencies, fonts, reveal textures and debug paths excluded from that measurement.
-
-This is a conservative whole-core measurement including the tiny consumer harness, not a promise for every bundler. The build fails above an 8 KiB gzip budget. See the generated `.cache/bundle-size.json` for individual ESM module sizes.
-
-The default Amiri connected specimen's PNG is 239,622 bytes and its texture is 2662 × 885. It requires 9,423,480 bytes of CPU pixel data and approximately that much GPU texture storage. This is shared across instances, not allocated per instance. Debug JSON and SVG are inspection-only costs. Compile shorter text and an appropriate resolution in applications.
+The Amiri paragraph illustrates why download size and memory use differ. Its 239,622-byte PNG expands to 2,662 × 885 pixels, or 9,423,480 bytes in memory and about as much on the GPU. Copies in one scene share that image. For smaller files, shorten the phrase or reduce the resolution. Leave the debug JSON and SVG out of the page.
 
 ## Shared-scene benchmark
 
-Measured on an Apple M4 Mac with 24 GiB RAM, macOS 26.5, Brave/Chromium 152. Fixed visible canvas: 1358 × 338 CSS pixels, DPR 1; non-overlapping cells; one shared Amiri paragraph asset. Each run lasted eight seconds, with the first 500 ms excluded from frame statistics. Native player only; no external animation engine.
+In this test, 4,096 small copies of the **same** paragraph used one draw call. The typical gap between frames was 16.7 ms. The p95 column gives the gap that 95% of measured intervals didn’t exceed.
 
 | Instances | CPU emulation | Samples | Median frame interval |     p95 | Frames over 50 ms | Draw calls |
 | --------: | ------------- | ------: | --------------------: | ------: | ----------------: | ---------: |
@@ -90,16 +99,14 @@ Measured on an Apple M4 Mac with 24 GiB RAM, macOS 26.5, Brave/Chromium 152. Fix
 |     1,024 | 4× slowdown   |     451 |               16.7 ms | 18.5 ms |                 0 |          1 |
 |     4,096 | 4× slowdown   |     450 |               16.7 ms | 18.5 ms |                 0 |          1 |
 
-These are RAF pacing measurements, not isolated GPU execution time. Tiny non-overlapping cells do not represent thousands of overlapping full-size headings. CPU emulation does not reduce GPU capability or memory, and is not physical low-end-device testing. The public inspector runs the same benchmark so it can be measured on actual target devices. Canvas2D is a correctness fallback, not a massive-concurrency recommendation.
+We used an Apple M4 Mac with 24 GiB RAM, macOS 26.5 and Brave/Chromium 152. Copies of one Amiri paragraph sat side by side on a visible 1358 × 338 CSS-pixel canvas at device pixel ratio 1. We used the built-in player and measured eight seconds per run, excluding the first 500 ms.
 
-## 0.1 release boundaries
+The numbers measure time between browser animation callbacks, not GPU execution time. Slowing the CPU doesn’t shrink GPU capacity or memory. Thousands of overlapping, full-size headings are a different workload. Canvas2D is a fallback, not a recommendation for this many copies.
 
-The package is MIT-licensed and locally packaged for review. No GitHub repository or npm release was published. The package name was available when checked, but is not reserved. Only the static verification site is intended for public deployment.
+## What we didn’t test in 0.1
 
-Physical Android/iOS devices, Safari, Firefox, screen-reader audio output, long-duration memory stress, and a calligrapher's review of all glyphs remain unverified. Treat v0.1 as an experimental release. Outline-derived inference cannot supply a universal stroke-order guarantee.
+We didn’t check physical Android or iOS devices, Safari, Firefox, spoken screen-reader output or long-running memory use. A calligrapher didn’t review every glyph.
 
 ## 0.1 deployment
 
-The static verifier is live at [ink.accelerate.sa](https://ink.accelerate.sa/), deployed to the dedicated Cloudflare Worker `arabic-ink`. Accelerate's main worker/configuration was not changed.
-
-The live domain serves the inspector, catalog and integrations over HTTPS. The production browser check exercised search, joining-form pages, zoom, stroke stepping, all four framework players and the three recipe controls with no live-origin console errors. The integration page also works after back navigation. Missing routes, the development test runner and local test fixtures return 404. CSP, frame restrictions and MIME-sniffing protection are present in the live responses.
+We published the test site on [ink.accelerate.sa](https://ink.accelerate.sa/) through the dedicated `arabic-ink` Cloudflare Worker, without changing Accelerate’s main site. We checked HTTPS, search, letter forms, zoom, individual strokes, all four framework players, three timeline controls and back navigation. No console errors appeared. Missing pages and local test routes returned 404. The responses included a content security policy, framing restrictions and protection against MIME sniffing.

@@ -1,17 +1,19 @@
 import { rm } from "node:fs/promises";
 await rm("site/dist/_test", { recursive: true, force: true });
 const catalog = await Bun.file("site/dist/catalog/index.json").json();
-const hero = await Bun.file("site/dist/examples/demo.json").json();
+const hero = await Bun.file("site/dist/ink/hero.json").json();
 if (
-  hero.text !== "نكتب" ||
+  hero.text !== "حبر عربي" ||
   hero.algorithm !== "cursive-v2" ||
-  !(await Bun.file("site/dist/examples/" + hero.texture).exists()) ||
-  !(await Bun.file("site/dist/examples/demo.svg").exists())
+  !(await Bun.file("site/dist/ink/" + hero.texture).exists())
 )
-  throw Error("Missing or stale handwriting demo");
+  throw Error("Missing or stale landing page handwriting");
+for (const font of catalog.fonts)
+  if (!(await Bun.file(`site/dist/ink/wall/${font.id}.png`).exists()))
+    throw Error(`${font.id} is missing from the wall of fonts`);
 for (const lang of ["en", "ar"]) {
   const folder = lang === "ar" ? "ar/" : "";
-  for (const page of ["index", "integrations"]) {
+  for (const page of ["index", "fonts", "integrations"]) {
     const html = await Bun.file(`site/dist/${folder}${page}.html`).text();
     if (
       !html.includes(`lang="${lang}"`) ||
@@ -25,8 +27,10 @@ for (const lang of ["en", "ar"]) {
         !html.includes("arabic-ink/angular"))
     )
       throw Error("Missing integration snippets");
-    if (page === "index" && !html.includes('value="lam-lifted"'))
+    if (page === "fonts" && !html.includes('value="lam-lifted"'))
       throw Error("Missing pen style example");
+    if (!html.includes('type="module"') || !html.includes("modulepreload"))
+      throw Error(`${folder}${page} lost its script`);
   }
 }
 let assets = 0;
