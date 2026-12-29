@@ -82,6 +82,16 @@ We took the 57 families listed for Arabic in a [specific Google Fonts snapshot](
 
 Extended samples show unsupported characters in their diagnostics. We didn’t substitute another font, rebuild color layers, or try every substitution, axis combination, language or string. Each family has a `report.json`, a source revision and an OFL license link. `bun run catalog:restore` checks downloaded files against the recorded checksums. `catalog:sync` changes the snapshot.
 
+### Unicode ligatures and currency signs
+
+Choose **Unicode ligatures** in the font inspector. The menu only appears for fonts that can draw at least one. Each tile uses the selected font’s own outline. For example, `/fonts?font=amiri&sample=ligatures&glyph=fdfa` opens ﷺ. The menu spells out the phrase for readability, but the compiler receives the original character.
+
+Choose **Currencies** for native currency glyphs. For example, `/fonts?font=alyamama&sample=currencies&glyph=20c1` shows the Saudi riyal. It’s distinct from the older rial sign (U+FDFC). The inspector also checks for the Emirati dirham, Omani rial, Arabic pound and piastre marks, and the afghani. There are no letter abbreviations or substitute fonts.
+
+Run `bun run catalog:restore` and `bun run catalog:unicode` to rebuild just this set. The full catalog build also generates it. The generator checks the 527 characters named `ARABIC LIGATURE` in [Unicode 18](https://www.unicode.org/Public/18.0.0/ucd/UnicodeData.txt) against each default font file. A character must have a direct mapping and shape to one glyph with an outline. This does not enumerate optional substitutions for letter sequences, other weights, or bitmap-only artwork.
+
+The current snapshot has 498 distinct ligatures across 45 families (3,093 animations). The compiler estimates how the pen moved; even complete ink coverage doesn’t establish the original stroke order.
+
 ## Bundle and asset size
 
 The 0.1 core plus a small Bun test that retained every core export measured **12,120 bytes minified, 5,052 bytes gzipped**. The core imported no runtime dependencies. This figure excludes the optional framework and animation helpers, compiler dependencies, fonts, PNGs and debug files. The build used an 8 KiB gzip limit; `.cache/bundle-size.json` lists individual modules.

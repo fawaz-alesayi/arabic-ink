@@ -35,8 +35,33 @@ for (const lang of ["en", "ar"]) {
       throw Error(`${folder}${page} lost its script`);
   }
 }
-let assets = 0;
+const unicode = await Bun.file("site/dist/catalog/unicode.json").json();
+let assets = 0,
+  pairs = 0,
+  currencies = 0;
 for (const font of catalog.fonts) {
+  for (const group of ["currencies", "ligatures"]) {
+    const codes: string[] = unicode[font.id][group];
+    if (!Array.isArray(codes) || codes.length !== new Set(codes).size)
+      throw Error(`Invalid ${group} list for ${font.id}`);
+    for (const code of codes) {
+      if (!/^[0-9a-f]{4,5}$/.test(code))
+        throw Error("Invalid Unicode sample code");
+      const base = `site/dist/catalog/${font.id}/${group}/${code}`;
+      const sample = await Bun.file(base + ".json").json();
+      if (
+        sample.text !== String.fromCodePoint(parseInt(code, 16)) ||
+        !sample.strokes ||
+        sample.texture !== code + ".png"
+      )
+        throw Error(`Invalid sample: ${base}`);
+      for (const suffix of [".png", ".svg", ".debug.json"])
+        if (!Bun.file(base + suffix).size)
+          throw Error(`Missing ${base + suffix}`);
+      if (group === "ligatures") pairs++;
+      else currencies++;
+    }
+  }
   if (!font.verified) throw new Error(`${font.id} has not been audited`);
   for (const id of [
     "lam",
@@ -62,5 +87,5 @@ for (const font of catalog.fonts) {
     throw new Error(`Missing ${font.id} license`);
 }
 console.log(
-  `Site verified: ${catalog.fonts.length} families, ${assets} specimens, licenses present, local test fixtures excluded.`,
+  `Site verified: ${catalog.fonts.length} families, ${assets} specimens, ${pairs} ligature animations, ${currencies} currencies, licenses present, local test fixtures excluded.`,
 );

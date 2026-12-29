@@ -7,6 +7,7 @@ import {
   type InkDebug,
   type InkStroke,
 } from "arabic-ink";
+import { glyphInput, setSamples, showSamples, type Samples } from "./ligatures";
 import { runBenchmark } from "./benchmark";
 type CatalogFont = {
   id: string;
@@ -44,6 +45,7 @@ const progressInput = el<HTMLInputElement>("progress"),
 const outlineInput = el<HTMLInputElement>("show-outlines"),
   pathsInput = el<HTMLInputElement>("show-paths"),
   penInput = el<HTMLInputElement>("show-pen");
+let samples: Record<string, Samples> = {};
 let catalog: Catalog,
   selected: CatalogFont,
   asset: InkAsset | undefined,
@@ -304,6 +306,9 @@ function renderFonts() {
   }
 }
 async function selectFont(font: CatalogFont) {
+  setSamples(font.id, samples[font.id]);
+  const unsupported = sampleInput.selectedOptions[0]?.disabled;
+  if (unsupported) sampleInput.value = "joins";
   selected = font;
   renderFonts();
   el("font-name").textContent = font.family;
@@ -316,25 +321,38 @@ async function selectFont(font: CatalogFont) {
   url.searchParams.set("font", font.id);
   history.replaceState(null, "", url);
   syncLanguage();
-  await loadSample();
+  await loadSample(unsupported);
 }
-async function loadSample() {
+async function loadSample(unsupported = false) {
+  const single = showSamples(sampleInput.value);
   request?.abort();
   request = new AbortController();
   const turn = ++generation;
-  const id =
-    sampleInput.value === "forms"
+  const id = single
+    ? `${sampleInput.value}/${glyphInput.value}`
+    : sampleInput.value === "forms"
       ? `forms-${pageInput.value || 0}`
       : sampleInput.value;
   const url = new URL(location.href);
+  const previousCode =
+    url.searchParams.get("sample") === sampleInput.value
+      ? url.searchParams.get("glyph")?.toLowerCase()
+      : undefined;
+  const changedGlyph =
+    single &&
+    previousCode &&
+    previousCode !== glyphInput.value &&
+    ![...glyphInput.options].some((option) => option.value === previousCode);
   url.searchParams.set("sample", sampleInput.value);
+  if (single) url.searchParams.set("glyph", glyphInput.value);
+  else url.searchParams.delete("glyph");
   if (sampleInput.value === "forms")
     url.searchParams.set("page", pageInput.value);
   else url.searchParams.delete("page");
   history.replaceState(null, "", url);
   syncLanguage();
   const base = `/catalog/${selected.id}/${id}`,
-    previous = controller?.progress ?? 0.45;
+    previous = single ? 1 : (controller?.progress ?? 0.45);
   controller?.pause();
   stage.hidden = true;
   el("play").textContent = t("Play", "شغّل");
@@ -383,15 +401,27 @@ async function loadSample() {
     const missing = asset.program.diagnostics.filter(
       (d) => d.code === "missing-glyph",
     ).length;
+    if (single && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      play(true);
     setStatus(
-      missing
-        ? arabic
-          ? `عدد الحروف الناقصة: ${missing}. راجع تفاصيل الخط.`
-          : `${missing} missing characters. See font details.`
-        : t(
-            "Drag the slider to move through the strokes.",
-            "حرّك المؤشر لتتبّع القلم.",
-          ),
+      unsupported
+        ? t(
+            "This font has no samples in that group.",
+            "لا نماذج من هذه المجموعة في الخطّ المختار.",
+          )
+        : changedGlyph
+          ? t(
+              "Previous glyph unavailable. Showing this font’s first supported glyph.",
+              "لا يدعم هذا الخطّ الرمز السابق. نعرض أوّل رمز متاح.",
+            )
+          : missing
+            ? arabic
+              ? `عدد الحروف الناقصة: ${missing}. راجع تفاصيل الخط.`
+              : `${missing} missing characters. See font details.`
+            : t(
+                "Drag the slider to move through the strokes.",
+                "حرّك المؤشر لتتبّع القلم.",
+              ),
     );
   } catch (error) {
     if (turn !== generation || request.signal.aborted) return;
@@ -423,6 +453,7 @@ sampleInput.addEventListener("change", () => {
   el("form-page-label").hidden = sampleInput.value !== "forms";
   void loadSample();
 });
+glyphInput.addEventListener("change", () => void loadSample());
 pageInput.addEventListener("change", () => void loadSample());
 zoomInput.addEventListener("change", () => {
   resize();
@@ -522,7 +553,11 @@ window.addEventListener("pagehide", (event) => {
   scene.destroy();
 });
 try {
-  const response = await fetch("/catalog/index.json");
+  const [response, glyphs] = await Promise.all([
+    fetch("/catalog/index.json"),
+    fetch("/catalog/unicode.json").catch(() => null),
+  ]);
+  if (glyphs?.ok) samples = await glyphs.json();
   if (!response.ok) throw new Error("Font catalog is unavailable");
   catalog = (await response.json()) as Catalog;
   el("families-stat").textContent = `${catalog.fonts.length}`;

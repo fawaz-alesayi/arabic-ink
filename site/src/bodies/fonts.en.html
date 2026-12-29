@@ -34,6 +34,8 @@
         <label
           >Sample<select id="sample">
             <option value="specimen">Arabic sentences</option>
+            <option value="ligatures" hidden>Unicode ligatures</option>
+            <option value="currencies" hidden>Currencies</option>
             <optgroup label="Lam and alif">
               <option value="lam">سلام · Continue into the lam</option>
               <option value="lam-lifted">سلام · Lift before the lam</option>
@@ -52,6 +54,9 @@
           </select></label
         ><label id="form-page-label" hidden
           >Letter group<select id="form-page"></select></label
+        ><label id="ligature-label" hidden>
+          <span id="glyph-label">Ligature</span>
+          <select id="ligature" dir="ltr"></select></label
         ><label
           >Zoom<select id="zoom">
             <option value="1">Fit</option>
@@ -62,6 +67,7 @@
           </select></label
         >
       </div>
+      <div id="ligatures" role="group" aria-label="Unicode ligatures" hidden></div>
       <div id="status" class="load-status" role="status" aria-live="polite">
         Loading sample…
       </div>
