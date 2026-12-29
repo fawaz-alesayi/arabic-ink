@@ -9,8 +9,12 @@
 /fonts/*
   Cache-Control: public, max-age=604800
 /ink/*
+  X-Robots-Tag: noindex
   Cache-Control: public, max-age=3600
 /catalog/*
+  X-Robots-Tag: noindex
   Cache-Control: public, max-age=3600
 /licenses/*
   Cache-Control: public, max-age=86400
+/examples/*
+  X-Robots-Tag: noindex

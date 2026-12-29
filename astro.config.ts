@@ -60,7 +60,7 @@ export default defineConfig({
   publicDir: "site/public",
   cacheDir: "node_modules/.astro",
   devToolbar: { enabled: false },
-  // Keep the published /integrations.html and /ar/ addresses.
+  // Emit integrations.html and ar/index.html for Cloudflare’s /integrations and /ar/ routes.
   build: { format: "preserve", assets: "assets", inlineStylesheets: "always" },
   server: { host: "127.0.0.1", port: 4333 },
   integrations: [finish],

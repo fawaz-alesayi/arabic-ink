@@ -1,16 +1,63 @@
 ---
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { pageURLs, type PagePath } from "../routes";
 import "../fonts.css";
 interface Props {
   locale: "en" | "ar";
   title: string;
   description: string;
-  path: string;
+  path: PagePath;
   theme?: string;
   legacy?: boolean;
 }
 const { locale, title, description, path, theme = "#f7f5ed", legacy } = Astro.props;
-const origin = "https://ink.accelerate.sa";
+const site = Astro.site!;
 const ar = locale === "ar";
+const urls = pageURLs(site, path);
+const canonical = urls[locale];
+const brand = ar ? "حِبر عربي" : "Arabic Ink";
+const pageTitle = path === "/" ? `${brand} | ${title}` : `${title} | Arabic Ink`;
+const filename = ar ? "og-ar.png" : "og.png";
+// Invalidate cached preview artwork only when the file changes.
+const revision = createHash("sha256")
+  .update(readFileSync(`site/public/${filename}`))
+  .digest("hex").slice(0, 12);
+const image = new URL(`/${filename}?v=${revision}`, site).href;
+const imageAlt = ar
+  ? "كلمة «حبر» بالأبيض والذهبيّ على خلفيّة زرقاء، وبجانبها «العربيّة كما يجري بها القلم»"
+  : "Arabic Ink: حبر عربي in white calligraphy with gold finishing strokes on deep blue.";
+const website = {
+  "@type": "WebSite",
+  "@id": site.href + "#website",
+  url: site.href,
+  name: "Arabic Ink",
+  alternateName: "حِبر عربي",
+  inLanguage: ["en", "ar"],
+};
+const library = {
+  "@type": "SoftwareSourceCode",
+  "@id": site.href + "#library",
+  name: "Arabic Ink",
+  alternateName: "حِبر عربي",
+  url: site.href,
+  codeRepository: "https://github.com/fawaz-alesayi/arabic-ink",
+  sameAs: "https://www.npmjs.com/package/arabic-ink",
+  license: "https://github.com/fawaz-alesayi/arabic-ink/blob/main/LICENSE",
+  programmingLanguage: "TypeScript",
+};
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": canonical + "#page",
+  url: canonical,
+  name: pageTitle,
+  description,
+  inLanguage: locale,
+  image,
+  isPartOf: website,
+  [path === "/" ? "mainEntity" : "about"]: library,
+};
 ---
 
 <!doctype html>
@@ -22,24 +69,39 @@ const ar = locale === "ar";
       legacy && (
         <script
           is:inline
-          set:html={`if(/[?&](font|sample)=/.test(location.search)||/^#(inspector|performance|how)$/.test(location.hash))location.replace("${ar ? "/ar" : ""}/fonts.html"+location.search+location.hash)`}
+          set:html={`if(/[?&](font|sample)=/.test(location.search)||/^#(inspector|performance|how)$/.test(location.hash))location.replace("${ar ? "/ar" : ""}/fonts"+location.search+location.hash)`}
         />
       )
     }
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content={theme} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="canonical" href={`${origin}${ar ? "/ar" : ""}${path}`} />
-    <link rel="alternate" hreflang="en" href={origin + path} />
-    <link rel="alternate" hreflang="ar" href={`${origin}/ar${path}`} />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="robots" content="max-image-preview:large" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={urls.en} />
+    <link rel="alternate" hreflang="ar" href={urls.ar} />
+    <link rel="alternate" hreflang="x-default" href={urls.en} />
+    <meta property="og:site_name" content={brand} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={`${origin}${ar ? "/ar" : ""}${path}`} />
+    <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content={`${origin}/${ar ? "og-ar" : "og"}.png`} />
+    <meta property="og:locale" content={ar ? "ar_SA" : "en_US"} />
+    <meta property="og:locale:alternate" content={ar ? "en_US" : "ar_SA"} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replaceAll("<", "\\u003c")} />
     <link
       rel="preload"
       href={`/fonts/alyamama-${ar ? "arabic" : "latin"}.woff2`}

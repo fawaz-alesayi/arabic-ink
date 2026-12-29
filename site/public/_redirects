@@ -1,0 +1,12 @@
+# Previously linked HTML files and trailing slash variants.
+/index.html               /                 301
+/ar                       /ar/              301
+/ar/index.html            /ar/              301
+/fonts.html               /fonts            301
+/fonts/                   /fonts            301
+/ar/fonts.html            /ar/fonts         301
+/ar/fonts/                /ar/fonts         301
+/integrations.html        /integrations     301
+/integrations/            /integrations     301
+/ar/integrations.html     /ar/integrations  301
+/ar/integrations/         /ar/integrations  301

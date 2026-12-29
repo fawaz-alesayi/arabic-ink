@@ -1,6 +1,6 @@
 export const copy = {
   en: {
-    title: "Arabic Ink | Animate Arabic handwriting on the web",
+    title: "Animate Arabic handwriting on the web",
     description:
       "Arabic Ink is an open-source JavaScript library for animating Arabic handwriting on the web. Choose your text, font, pen lifts and dot timing.",
     skip: "Skip to setup",
@@ -32,7 +32,7 @@ export const copy = {
     guide: "Handwriting study",
   },
   ar: {
-    title: "حِبر عربي | محاكاة خطّ اليد على صفحات الويب",
+    title: "محاكاة خطّ اليد على صفحات الويب",
     description:
       "حِبر عربي مكتبة برمجية مفتوحة المصدر تحاكي حركة اليد في كتابة العربية على صفحات الويب. اختر عبارتك وخطّك، وعيّن متى يُرفع القلم ومتى تُنقَط الحروف.",
     skip: "انتقل إلى التثبيت",

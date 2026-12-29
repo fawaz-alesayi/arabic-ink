@@ -1,5 +1,6 @@
 ---
 // Shell for the font inspector and the framework examples.
+import type { PagePath } from "../routes";
 import Base from "../layouts/Base.astro";
 import Header from "./Header.astro";
 import "../style.css";
@@ -7,7 +8,7 @@ interface Props {
   locale: "en" | "ar";
   title: string;
   description: string;
-  path: string;
+  path: PagePath;
   html: string;
   main?: string;
 }

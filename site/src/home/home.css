@@ -770,7 +770,7 @@ details pre {
   .site-header nav {
     gap: 16px;
   }
-  .site-header nav a:not(.language, [href$="fonts.html"], [href$="#start"]) {
+  .site-header nav a:not(.language, [href$="fonts"], [href$="#start"]) {
     display: none;
   }
   .hero-ink {

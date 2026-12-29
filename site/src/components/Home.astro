@@ -77,7 +77,7 @@ const shape = (name: keyof typeof ink) => ink[name];
   <a class="skip" href="#start">{t.skip}</a>
   <section class="hero" data-tone="lapis" aria-labelledby="title">
     <Header locale={locale} path="/" />
-    <div class="hero-sheet">
+    <div class="hero-sheet" role="img" lang="ar" aria-label="حِبر عربي">
       {
         (["hero", "hero-tall"] as const).map((name) => (
           <div
@@ -270,7 +270,7 @@ const shape = (name: keyof typeof ink) => ink[name];
       <canvas aria-hidden="true"></canvas>
       {
         catalog.fonts.map((f) => (
-          <a href={`${base}/fonts.html?font=${f.id}&sample=joins`} data-font={f.id}>
+          <a href={`${base}/fonts?font=${f.id}&sample=joins`} data-font={f.id}>
             <bdi>{f.family}</bdi>
           </a>
         ))
@@ -302,7 +302,7 @@ const shape = (name: keyof typeof ink) => ink[name];
           ))
         }
       </div>
-      <a class="link" href={base + "/integrations.html"}>{t.examples}</a>
+      <a class="link" href={base + "/integrations"}>{t.examples}</a>
     </div>
     <div class="hello" style={`aspect-ratio:${shape("hello").width}/${shape("hello").height}`}>
       <arabic-ink lang="ar" dir="rtl" duration="3000">نكتب بالعربية</arabic-ink>

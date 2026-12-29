@@ -1,5 +1,7 @@
 import { rm } from "node:fs/promises";
+import { verifySEO } from "./verify-seo";
 await rm("site/dist/_test", { recursive: true, force: true });
+await verifySEO();
 const catalog = await Bun.file("site/dist/catalog/index.json").json();
 const hero = await Bun.file("site/dist/ink/hero.json").json();
 if (
