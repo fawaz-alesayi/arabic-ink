@@ -1,22 +1,7 @@
 import { shapeText, type openFont } from "../src/compiler";
 
-// All 527 entries named ARABIC LIGATURE … in UnicodeData 18.0.0.
-// https://www.unicode.org/Public/18.0.0/ucd/UnicodeData.txt
-// Not all presentation forms are ligatures; e.g. FDFC is the rial sign.
-const ranges = [
-  [0xfbc3, 0xfbd2],
-  [0xfbea, 0xfbfb],
-  [0xfc00, 0xfd3d],
-  [0xfd40, 0xfdcf],
-  [0xfdf0, 0xfdfb],
-  [0xfdfd, 0xfdff],
-  [0xfef5, 0xfefc],
-  [0x10ed1, 0x10ed8],
-] as const;
-
-export const ligatureCodes = ranges.flatMap(([start, end]) =>
-  Array.from({ length: end - start + 1 }, (_, i) => start + i),
-);
+import { ligatureCodes } from "../src/compiler/ligatures";
+export { ligatureCodes };
 
 // Lead with complete phrases, then letters and their contextual forms.
 const priority = [0xfdfd, 0xfdfa, 0xfdfb, 0xfdf2, 0xfdf4, 0xfdf5];

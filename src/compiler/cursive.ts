@@ -1,5 +1,8 @@
-import type { PenStyle } from "./topology";
+import type { PenStyle, Trail } from "./topology";
 import sharp from "sharp";
+import { isLigature, isPhrase } from "./ligatures";
+import { inscription, separateLines } from "./inscriptions";
+import { letterOrder, riyal } from "./symbols";
 import { analyzeMask, type GlyphAnalysis } from "./glyph";
 import type { PositionedGlyph } from "./shaping";
 import type { InkStroke } from "../types";
@@ -12,6 +15,10 @@ type Layer = {
   a: Pick<GlyphAnalysis, "width" | "alpha" | "trails" | "owner" | "progress">;
   sources: PositionedGlyph[][];
   joined: boolean;
+  order?: number[];
+  symbol?: boolean;
+  marks?: boolean[];
+  detachedMarks?: boolean[];
 };
 
 // Conservative scope: Arabic and common Persian/Urdu extensions.
@@ -45,6 +52,14 @@ function single({ g, a }: Instance, part: number, scale: number): Layer {
     sources: a.trails.map(() => [g]),
     joined: false,
   };
+}
+
+function isMark(t: Trail, largest: number, joined: boolean, em: number) {
+  return (
+    t.area < largest * (joined ? 0.25 : 0.2) &&
+    t.length < Math.sqrt(t.area) * 5 &&
+    (!joined || t.length < em * 0.36)
+  );
 }
 
 async function combine(
@@ -152,7 +167,37 @@ export async function motionLayers(
     const lam = pairs.get(part);
     if ((group.length > 1 || lam !== undefined) && dual.test(text[part]!))
       layers.push(await combine(group, part, scale, em, style, lam));
-    else for (const item of group) layers.push(single(item, part, scale));
+    else
+      for (const item of group) {
+        const layer = single(item, part, scale);
+        const cp = text.codePointAt(item.g.cluster)!;
+        if (cp === 0x20c1) {
+          const fitted = riyal(item.a);
+          if (fitted) {
+            layer.a = fitted;
+            layer.sources = fitted.trails.map(() => [item.g]);
+            layer.order = fitted.trails.map((_, i) => i);
+            layer.symbol = true;
+          }
+        } else if (isPhrase(cp)) {
+          const separated = separateLines(item.a, cp);
+          layer.a = separated;
+          layer.sources = separated.trails.map(() => [item.g]);
+          const layout = inscription(
+            separated.trails,
+            item.a.width,
+            item.a.height,
+            cp,
+          );
+          layer.order = layout.order;
+          layer.marks = layout.marks;
+        } else if (isLigature(cp) || cp === 0xfdfc) {
+          const layout = letterOrder(item.a.trails, cp);
+          layer.order = layout.order;
+          layer.detachedMarks = layout.detached;
+        }
+        layers.push(layer);
+      }
   }
   return layers;
 }
@@ -187,9 +232,9 @@ export function sequence(
       const g = sources[trail]![0]!;
       const mark =
         g.mark ||
-        (t.area < largest * (joined ? 0.25 : 0.2) &&
-          t.length < Math.sqrt(t.area) * 5 &&
-          (!joined || t.length < em * 0.36));
+        layers[instance]!.detachedMarks?.[trail] ||
+        (layers[instance]!.marks?.[trail] ??
+          (!layers[instance]!.symbol && isMark(t, largest, joined, em)));
       plans.push({
         instance,
         trail,
@@ -213,11 +258,15 @@ export function sequence(
       a.g.word - b.g.word ||
       (policy === "word" ? 0 : a.part - b.part) ||
       a.slot - b.slot ||
+      (a.instance === b.instance && A.marks && policy !== "word"
+        ? A.order![a.trail]! - A.order![b.trail]!
+        : 0) ||
       Number(a.kind === "mark") - Number(b.kind === "mark") ||
       (a.instance === b.instance && A.joined && a.kind === "body"
         ? b.right - a.right || a.trail - b.trail
         : a.g.cluster - b.g.cluster ||
           a.instance - b.instance ||
+          (A.order ? A.order[a.trail]! - A.order[b.trail]! : 0) ||
           (A.joined ? b.right - a.right : 0) ||
           tb.area - ta.area ||
           a.trail - b.trail)
@@ -228,7 +277,12 @@ export function sequence(
     const bodies = new Map<number, { length: number; clusters: Set<number> }>();
     const slot = new Map<number, number>();
     for (const [i, p] of plans.entries()) {
-      if (p.kind === "mark") continue;
+      // A phrase is one shaping cluster with several internal returns.
+      // Attaching every dot to that cluster's first stroke loses those returns.
+      if (p.kind === "mark") {
+        if (layers[p.instance]!.marks) p.slot = i;
+        continue;
+      }
       const body = bodies.get(p.part) ?? {
         length: 0,
         clusters: new Set<number>(),
@@ -242,7 +296,7 @@ export function sequence(
       p.slot = i;
     }
     for (const p of plans)
-      if (p.kind === "mark") {
+      if (p.kind === "mark" && !layers[p.instance]!.marks) {
         const body = bodies.get(p.part);
         // ADAB: median compact contact ≈5% of per-letter body duration.
         if (
