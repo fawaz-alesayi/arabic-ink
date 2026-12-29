@@ -1,0 +1,129 @@
+---
+interface Props { ar: boolean }
+const { ar } = Astro.props;
+---
+<section id="compare" aria-label={ar ? "مقارنة الخطّ" : "Compare handwriting"} dir="ltr">
+  <div class="samples">
+    <video width="1600" height="604" muted playsinline aria-labelledby="pair"></video>
+    <div id="pair" lang="en">
+      <label>
+        <span id="peer" aria-hidden="true">Tegaki</span>
+        <select name="engine" aria-label={ar ? "قارن حِبر عربي مع" : "Compare Arabic Ink with"}>
+          <option value="tegaki">Tegaki</option>
+          <option value="midad">Midad</option>
+          <option value="animator">Arabic Text Animator</option>
+        </select>
+      </label>
+      <span>Arabic Ink</span>
+    </div>
+  </div>
+  <div class="transport">
+    <button type="button" disabled aria-label={ar ? "تشغيل" : "Play"}>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path class="play" d="M6 3v18l15-9Z" />
+        <path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z" />
+        <path class="again" fill="none" stroke="currentColor" stroke-width="2.2"
+          d="M3 3v7h7M3.5 10a9 9 0 1 1 .6 6" />
+      </svg>
+    </button>
+    <input type="range" min="0" max="1000" value="0" disabled
+      aria-label={ar ? "موضع القلم في الكلمتين" : "Scrub both samples"} />
+    <label lang="ar">
+      <span id="sample" aria-hidden="true">نكتب</span>
+      <select name="word" dir="rtl" aria-label={ar ? "الكلمة" : "Word"}>
+        <option value="naktub">نكتب</option>
+        <option value="salam">سلام</option>
+        <option value="arabiyya">العربية</option>
+      </select>
+    </label>
+  </div>
+</section>
+
+<style>
+  /* Jump past the verse before its scroll animation expands the page. */
+  :global(html:has(#compare:target)) { scroll-behavior: auto; }
+  #compare {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    padding: clamp(64px, 10vh, 128px) var(--edge);
+    gap: clamp(28px, 6vh, 64px);
+  }
+  #compare :focus-visible,
+  label:has(:focus-visible) { outline: 3px solid var(--lapis); outline-offset: 4px; }
+  .samples { width: min(100%, 1080px, 130vh); }
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
+  }
+  #pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    place-items: center;
+    font-weight: 600;
+    font-size: clamp(16px, 2.1vw, 26px);
+    line-height: 1.2;
+    margin-top: 16px;
+  }
+  label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+    min-height: 44px;
+    text-wrap: balance;
+  }
+  label::after {
+    content: "";
+    width: 0.38em;
+    height: 0.38em;
+    flex: none;
+    border: solid var(--lapis);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-20%) rotate(45deg);
+  }
+  select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  label:hover { color: var(--lapis); }
+  .transport {
+    grid-template-columns: auto 1fr auto;
+    width: min(100%, 600px);
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--lapis);
+  }
+  button {
+    display: grid;
+    place-items: center;
+    background: none;
+    border: 0;
+    width: 44px;
+    height: 44px;
+  }
+  button:hover { color: var(--night); }
+  button:not([data-state="playing"]) .pause,
+  button:not([data-state="ended"]) .again,
+  button:is([data-state="playing"], [data-state="ended"]) .play { display: none; }
+  .transport input {
+    min-width: 0;
+    background:
+      linear-gradient(var(--lapis) 0 0) left center /
+        calc(11px + var(--at, 0) * (100% - 22px)) 4px no-repeat,
+      linear-gradient(var(--lapis) 0 0) center / 100% 1px no-repeat;
+  }
+  @media (max-width: 540px) {
+    .samples { width: calc(100% + 20px); }
+    .transport { gap: 16px; }
+  }
+</style>

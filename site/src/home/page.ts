@@ -547,6 +547,7 @@ export function start(hero: Promise<Hero | undefined>) {
   if (!still.matches) near("#verse", verse);
   near("#strokes", lab);
   near("#motion", clock);
+  near("#compare", () => import("./compare").then((m) => m.compare()));
   near("#hands", wall);
   near("#mashq", mashq);
   near("#start", hello);

@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Header from "./Header.astro";
+import Comparison from "./Comparison.astro";
 import ink from "../generated/ink.json";
 import catalog from "../../public/catalog/index.json";
 import { copy, plain } from "../home/copy";
@@ -261,6 +262,8 @@ const shape = (name: keyof typeof ink) => ink[name];
       </details>
     </div>
   </section>
+
+  <Comparison ar={ar} />
 
   <section class="wall" id="hands" aria-labelledby="wall-title">
     <div class="wall-head">
